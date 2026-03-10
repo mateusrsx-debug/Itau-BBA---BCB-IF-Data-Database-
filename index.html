@@ -1,0 +1,2890 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IF Data — Financial Institutions Dashboard | BCB</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+:root{
+  --bg:#f0f3f9;--card:#fff;--hdr:#0d1a2e;--hdr2:#111f33;
+  --border:#dde3ef;--bsoft:#edf0f7;--txt:#0d1a2e;--txt2:#56617e;--txt3:#9ba3b8;
+  --blue:#1d4ed8;--blue-lt:#eff6ff;--blue-bd:#c0d4fd;--red:#dc2626;
+  --sh:0 1px 4px rgba(13,26,46,.08),0 1px 2px rgba(13,26,46,.04);
+  --shm:0 4px 16px rgba(13,26,46,.10),0 2px 6px rgba(13,26,46,.06);
+  --r:10px;--rsm:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--txt);font-size:14px;min-height:100vh}
+#hdr{background:var(--hdr);position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+#hi{max-width:1680px;margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;gap:16px}
+#logo{display:flex;align-items:center;gap:10px;flex-shrink:0}
+#logo svg{width:34px;height:34px}
+#ltxt h1{color:#fff;font-size:14.5px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+#ltxt p{color:rgba(255,255,255,.38);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;margin-top:1px}
+#hs{flex:1}
+#pw{display:flex;align-items:center;gap:5px}
+#pw span{color:rgba(255,255,255,.35);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-right:4px}
+.pb{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.55);padding:5px 12px;border-radius:5px;font-size:12px;font-family:'IBM Plex Sans',sans-serif;cursor:pointer;transition:all .15s;white-space:nowrap}
+.pb:hover{background:rgba(255,255,255,.11);color:#fff}
+.pb.on{background:var(--blue);border-color:var(--blue);color:#fff}
+#hdiv{width:1px;height:20px;background:rgba(255,255,255,.12);margin:0 8px}
+#gw{display:flex;align-items:center;gap:0}
+#gw span{color:rgba(255,255,255,.35);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-right:8px}
+.gb{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.55);padding:5px 13px;font-size:12px;font-family:'IBM Plex Sans',sans-serif;cursor:pointer;transition:all .15s;white-space:nowrap;border-radius:0}
+.gb:first-of-type{border-radius:5px 0 0 5px}
+.gb:last-of-type{border-radius:0 5px 5px 0;border-left:none}
+.gb:hover{background:rgba(255,255,255,.11);color:#fff}
+.gb.on{background:rgba(255,255,255,.13);color:#fff;border-color:rgba(255,255,255,.22)}
+.gb.on.anual{background:#0f766e;border-color:#0f766e;color:#fff}
+.gb.on.trimestral{background:#7c3aed;border-color:#7c3aed;color:#fff}
+#gran-badge{font-family:'IBM Plex Mono',monospace;font-size:10px;color:rgba(255,255,255,.35);margin-left:6px;letter-spacing:.02em}
+#sb{background:var(--hdr2);border-top:1px solid rgba(255,255,255,.04);padding:0 24px;height:26px;display:flex;align-items:center}
+#sbt{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:rgba(255,255,255,.3);letter-spacing:.015em}
+#sbt .hi2{color:rgba(255,255,255,.65)}
+#sbt .er{color:#f87171}
+#tw{background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:60px;z-index:90;box-shadow:var(--sh)}
+#ts{max-width:1680px;margin:0 auto;padding:0 24px;display:flex;overflow-x:auto;scrollbar-width:none}
+#ts::-webkit-scrollbar{display:none}
+.tb{padding:12px 15px 10px;border:none;background:none;color:var(--txt2);font-size:12.5px;font-family:'IBM Plex Sans',sans-serif;font-weight:500;cursor:pointer;white-space:nowrap;border-bottom:2.5px solid transparent;margin-bottom:-1px;transition:color .15s;flex-shrink:0}
+.tb:hover{color:var(--txt)}
+.tb.on{color:var(--blue);border-bottom-color:var(--blue)}
+#main{max-width:1680px;margin:0 auto;padding:20px 24px 60px}
+#fp{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);padding:15px 20px 16px;margin-bottom:16px}
+#fph{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+#fph h3{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--txt2);flex:1}
+#bct{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--txt3);background:var(--bg);padding:3px 9px;border-radius:20px}
+.fa{background:none;border:1px solid var(--border);color:var(--txt2);padding:4px 10px;border-radius:5px;font-size:11.5px;font-family:'IBM Plex Sans',sans-serif;cursor:pointer;transition:all .15s;white-space:nowrap}
+.fa:hover{background:var(--bg);color:var(--txt)}
+#ch{display:flex;flex-wrap:wrap;gap:5px}
+.chip{padding:4px 11px;border-radius:18px;border:1.5px solid;font-size:11.5px;font-weight:500;cursor:pointer;transition:all .15s;user-select:none;white-space:nowrap}
+.chip.off{border-color:var(--border);background:transparent;color:var(--txt2)}
+.chip.off:hover{background:var(--bg)}
+.chip.on{color:#fff;border-color:transparent}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);padding:20px 22px;margin-bottom:16px}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;gap:12px}
+.ct{font-size:14px;font-weight:600;color:var(--txt);line-height:1.3}
+.cs{font-size:11.5px;color:var(--txt2);margin-top:2px}
+.ca{display:flex;gap:7px;align-items:center;flex-shrink:0}
+.cbtn{background:none;border:1px solid var(--border);color:var(--txt2);padding:5px 11px;border-radius:5px;font-size:11.5px;font-family:'IBM Plex Sans',sans-serif;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.cbtn:hover{background:var(--bg);color:var(--txt)}
+.cbtn.xl{background:var(--blue);border-color:var(--blue);color:#fff}
+.cbtn.xl:hover{background:#1e40af}
+.cc{position:relative;height:360px}
+.cc.tall{height:450px}
+.ms{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--bsoft)}
+.mb{padding:4px 10px;border-radius:4px;border:1px solid var(--border);background:none;font-size:11.5px;font-family:'IBM Plex Sans',sans-serif;color:var(--txt2);cursor:pointer;transition:all .15s}
+.mb:hover{background:var(--bg)}
+.mb.on{background:var(--blue-lt);border-color:var(--blue-bd);color:var(--blue);font-weight:500}
+.sk{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px 22px;margin-bottom:16px}
+.sl{background:linear-gradient(90deg,var(--border) 25%,var(--bg) 50%,var(--border) 75%);background-size:200% 100%;animation:shim 1.5s infinite;border-radius:4px;height:11px;margin-bottom:8px}
+.sc{height:340px;background:linear-gradient(90deg,var(--border) 25%,var(--bg) 50%,var(--border) 75%);background-size:200% 100%;animation:shim 1.5s infinite;border-radius:6px;margin-top:16px}
+@keyframes shim{0%{background-position:200% 0}100%{background-position:-200% 0}}
+#lov{display:none;position:fixed;inset:0;background:rgba(240,243,249,.88);backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center}
+#lov.vis{display:flex}
+#lc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shm);padding:32px 40px;text-align:center;min-width:320px}
+#lt{font-size:15px;font-weight:600;margin-bottom:5px}
+#ls{font-size:12.5px;color:var(--txt2);margin-bottom:18px;font-family:'IBM Plex Mono',monospace}
+#po{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:8px}
+#pi{height:100%;background:var(--blue);border-radius:3px;transition:width .3s;width:0}
+#pt{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--txt3)}
+.erc{background:var(--card);border:1px solid #fecaca;border-radius:var(--r);padding:32px;text-align:center;margin-bottom:16px}
+.ei{font-size:30px;margin-bottom:10px}
+.et{font-size:14.5px;font-weight:600;color:var(--red);margin-bottom:5px}
+.em{font-size:12.5px;color:var(--txt2);margin-bottom:18px}
+.rb{background:var(--blue);border:none;color:#fff;padding:7px 20px;border-radius:6px;font-size:13px;font-family:'IBM Plex Sans',sans-serif;font-weight:500;cursor:pointer}
+.rb:hover{background:#1e40af}
+footer{text-align:center;padding:14px 24px;font-size:11px;color:var(--txt3);border-top:1px solid var(--border);background:var(--card)}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#b0bcd4}
+</style>
+</head>
+<body>
+<div id="hdr">
+  <div id="hi">
+    <div id="logo">
+      <svg viewBox="0 0 34 34" fill="none">
+        <rect width="34" height="34" rx="7" fill="rgba(255,255,255,0.09)"/>
+        <rect x="6" y="21" width="4" height="7" rx="1" fill="#60a5fa"/>
+        <rect x="12" y="15" width="4" height="13" rx="1" fill="#3b82f6"/>
+        <rect x="18" y="9" width="4" height="19" rx="1" fill="#2563eb"/>
+        <rect x="24" y="13" width="4" height="15" rx="1" fill="#1d4ed8"/>
+        <path d="M8 21L14 15L20 9L26 13" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div id="ltxt">
+        <h1>IF Data &nbsp;·&nbsp; Financial Institutions Dashboard</h1>
+        <p>Central Bank of Brazil &nbsp;·&nbsp; Quarterly data 2015 – present</p>
+      </div>
+    </div>
+    <div id="hs"></div>
+    <div id="gw">
+      <span>Granularity</span>
+      <button class="gb anual" data-g="anual">Annual</button>
+      <button class="gb on trimestral" data-g="trimestral">Quarterly</button>
+      <span id="gran-badge">12 pts</span>
+    </div>
+    <div id="hdiv"></div>
+    <div id="pw">
+      <span>Period</span>
+      <button class="pb" data-p="all">Since 2015</button>
+      <button class="pb" data-p="5y">5 years</button>
+      <button class="pb on" data-p="3y">3 years</button>
+      <button class="pb" data-p="1y">1 year</button>
+    </div>
+  </div>
+  <div id="sb"><span id="sbt">Initializing...</span></div>
+</div>
+
+<div id="tw"><div id="ts"></div></div>
+
+<div id="main">
+  <div id="fp">
+    <div id="fph">
+      <h3>Financial Institutions</h3>
+      <span id="bct">6 of 31</span>
+      <button class="fa" onclick="A.all()">Select all</button>
+      <button class="fa" onclick="A.none()">Clear</button>
+      <button class="fa" onclick="A.top6()">Top 6</button>
+    </div>
+    <div id="ch"></div>
+  </div>
+  <div id="tc"></div>
+</div>
+
+<div id="lov">
+  <div id="lc">
+    <div id="lt">Loading data</div>
+    <div id="ls">Initializing...</div>
+    <div id="po"><div id="pi"></div></div>
+    <div id="pt"></div>
+  </div>
+</div>
+
+<footer>Source: Central Bank of Brazil — IF Data &nbsp;|&nbsp; Values in BRL thousands as originally published &nbsp;|&nbsp; Unofficial dashboard</footer>
+
+<script>
+/* ============================================================
+   IF Data Dashboard — BCB Real API (www3.bcb.gov.br/ifdata)
+   Rebuilt from scratch using the actual REST endpoints
+   ============================================================ */
+
+const BASE_REST_OLD = 'https://www3.bcb.gov.br/ifdata/rest/arquivos?nomeArquivo=ifdata/';
+const BASE_REST_2025 = 'https://www3.bcb.gov.br/ifdata/rest/arquivos?nomeArquivo=ifdata_2025_2030//';
+function baseForPeriod(anomes) {
+  return parseInt(anomes) >= 202500 ? BASE_REST_2025 : BASE_REST_OLD;
+}
+
+// ── 2025 field ID remapping ──────────────────────────────────
+// BCB changed field IDs starting 2025. We remap NEW → OLD so the
+// rest of the code can keep using the original field IDs everywhere.
+const FIELD_REMAP_2025 = {
+  // Resumo / Ativo (balance sheet)
+  140220: 78182,  // Ativo Total
+  140199: 78189,  // Aplic. Interfinanceiras
+  140200: 78190,  // TVM (was TVM+Derivativos, now TVM only)
+  140201: 78191,  // Operações de Crédito (Valor Contábil Bruto)
+  140205: 78193,  // Op. Crédito Líq. Provisão
+  140216: 78199,  // Outros Créditos Líq. Provisão → Outras Op. c/ Caract. Concessão
+  140218: 78200,  // Outros Ativos Realizáveis
+  140219: 78201,  // Ativo Permanente
+  141873: 78183,  // Carteira de Crédito
+  140239: 78185,  // Captações
+  140246: 78186,  // Patrimônio Líquido
+  141870: 78187,  // Lucro Líquido
+  // DRE (income statement) — simple 1:1 mappings
+  141842: 78213,  // Resultado com Perda Esperada → Resultado de Provisão
+  141851: 78215,  // Resultado de Intermediação Financeira
+  // NOTE: 78208 (Receitas Intermediação) and 78216 (Rendas Serviços) are AGGREGATE fields
+  // that require summing multiple 2025 fields. They are computed in fetchDados() below.
+  141856: 78217,  // Rendas de Tarifas Bancárias
+  141858: 78218,  // Despesas de Pessoal
+  141859: 78219,  // Despesas Administrativas
+  141862: 78220,  // Despesas Tributárias
+  141863: 78221,  // Resultado de Participações
+  141864: 78222,  // Outras Receitas → Outras Receitas Operacionais
+  141865: 78223,  // Outras Despesas → Outras Despesas Operacionais
+};
+// Reverse map: old → new (for DRE_FIELDS set in 2025)
+const FIELD_REMAP_2025_REV = {};
+for (const [k,v] of Object.entries(FIELD_REMAP_2025)) FIELD_REMAP_2025_REV[v] = parseInt(k);
+
+// ── Banks ──────────────────────────────────────────────────
+const BANKS = [
+  {p:'ITAU - PRUDENCIAL',           c:'Itaú',                    cor:'#F57C00'},  // Laranja (Itaú)
+  {p:'BB - PRUDENCIAL',             c:'Banco do Brasil',          cor:'#F9A825'},  // Amarelo (BB)
+  {p:'CAIXA ECONÔMICA FEDERAL - PRUDENCIAL', c:'Caixa Econômica Federal', cor:'#005CA9'},  // Azul (Caixa)
+  {p:'BRADESCO - PRUDENCIAL',       c:'Bradesco',                 cor:'#CC092F'},  // Vermelho (Bradesco)
+  {p:'SANTANDER - PRUDENCIAL',      c:'Santander',                cor:'#EC0000'},  // Vermelho claro (Santander)
+  {p:'BNDES - PRUDENCIAL',          c:'BNDES',                    cor:'#00897B'},  // Verde-azulado (BNDES)
+  {p:'BTG PACTUAL - PRUDENCIAL',    c:'BTG Pactual',              cor:'#1A237E'},  // Azul-marinho (BTG)
+  {p:'NU PAGAMENTOS - PRUDENCIAL',  c:'Nubank',                   cor:'#820AD1'},  // Roxo (Nubank)
+  {p:'XP - PRUDENCIAL',             c:'XP',                       cor:'#424242'},  // Cinza-escuro (XP)
+  {p:'SAFRA - PRUDENCIAL',          c:'Safra',                    cor:'#003A70'},  // Azul-escuro (Safra)
+  {p:'BCO COOPERATIVO SICREDI - PRUDENCIAL', c:'Sicredi',         cor:'#4CAF50'},  // Verde (Sicredi)
+  {p:'BANCOOB - PRUDENCIAL',        c:'Sicoob',                   cor:'#006B3C'},  // Verde-escuro (Sicoob)
+  {p:'CITIBANK - PRUDENCIAL',       c:'Citibank',                 cor:'#1565C0'},  // Azul (Citi)
+  {p:'BANRISUL - PRUDENCIAL',       c:'Banrisul',                 cor:'#2196F3'},  // Azul-médio (Banrisul)
+  {p:'VOTORANTIM - PRUDENCIAL',     c:'Votorantim',               cor:'#FF8F00'},  // Âmbar (sec. laranja, Itaú primário)
+  {p:'BANCO C6 - PRUDENCIAL',       c:'C6 Bank',                  cor:'#212121'},  // Preto-carbono (C6)
+  {p:'CIELO IP - PRUDENCIAL',       c:'Cielo',                    cor:'#0097A7'},  // Ciano (Cielo)
+  {p:'MERCADO PAGO IP - PRUDENCIAL', c:'Mercado Pago',            cor:'#29B6F6'},  // Azul-claro (MercadoLivre)
+  {p:'BCO DAYCOVAL S.A - PRUDENCIAL', c:'Daycoval',               cor:'#5C6BC0'},  // Índigo (Daycoval)
+  {p:'INTER - PRUDENCIAL',          c:'Inter',                    cor:'#FF6D00'},  // Laranja-profundo (Inter, sec. do Itaú)
+  {p:'BRB - PRUDENCIAL',            c:'BRB',                      cor:'#1976D2'},  // Azul (BRB)
+  {p:'PAGSEGURO - PRUDENCIAL',      c:'PagSeguro',                cor:'#43A047'},  // Verde (PagBank)
+  {p:'ABC-BRASIL - PRUDENCIAL',     c:'ABC Brasil',               cor:'#00838F'},  // Ciano-escuro (ABC)
+  {p:'VOLKSWAGEN - PRUDENCIAL',     c:'Volkswagen Financial',     cor:'#283593'},  // Índigo-escuro (VW)
+  {p:'STONE IP - PRUDENCIAL',       c:'Stone',                    cor:'#00C853'},  // Verde-brilhante (Stone)
+  {p:'BMG - PRUDENCIAL',            c:'BMG',                      cor:'#E65100'},  // Laranja-avermelhado (BMG, sec.)
+  {p:'AGIBANK - PRUDENCIAL',        c:'Agibank',                  cor:'#66BB6A'},  // Verde-claro (Agibank)
+  {p:'PICPAY - PRUDENCIAL',         c:'PicPay',                   cor:'#21C25E'},  // Verde-brilhante (PicPay)
+  {p:'ORIGINAL - PRUDENCIAL',       c:'Banco Original',           cor:'#8D6E63'},  // Marrom (Original)
+  {p:'MERCANTIL DO BRASIL - PRUDENCIAL', c:'Mercantil do Brasil', cor:'#6D4C41'},  // Marrom-escuro (Mercantil)
+  {p:'PINE - PRUDENCIAL',           c:'Pine',                     cor:'#AB47BC'},  // Lilás (Pine)
+  {p:'PORTO SEGURO - PRUDENCIAL',   c:'Porto Seguro',             cor:'#42A5F5'},  // Azul-claro (Porto)
+];
+
+const DEFAULT_SEL = ['Itaú','Banco do Brasil','Caixa Econômica Federal','Bradesco','Santander','BTG Pactual'];
+
+// ── Name aliases for 2025 relabeling/normalization ─────────
+// Covers "before vs after 2025" IFData naming changes so bank mapping keeps
+// a continuous time series across label transitions.
+const BANK_MATCH_ALIASES = {
+  'Itaú': ['ITAU'],
+  'Banco do Brasil': ['BB', 'BANCO DO BRASIL'],
+  'Caixa Econômica Federal': ['CAIXA ECONOMICA FEDERAL', 'CEF'],
+  'Bradesco': ['BRADESCO'],
+  'Santander': ['SANTANDER'],
+  'BTG Pactual': ['BTG PACTUAL'],
+  'XP': ['XP'],
+  'Safra': ['SAFRA'],
+  'Citibank': ['CITIBANK'],
+  'Banrisul': ['BANRISUL'],
+  'Votorantim': ['VOTORANTIM'],
+  'Daycoval': ['DAYCOVAL', 'BANCO DAYCOVAL S.A.', 'BANCO DAYCOVAL SA', 'BCO DAYCOVAL S.A', 'BCO DAYCOVAL SA'],
+  'C6 Bank': ['C6 BANK', 'BANCO C6'],
+  'Sicredi': ['BANCO COOPERATIVO SICREDI S.A.', 'BANCO COOPERATIVO SICREDI SA', 'BCO COOPERATIVO SICREDI', 'SICREDI'],
+  'Sicoob': ['BANCO SICOOB', 'BANCOOB', 'SICOOB'],
+  'Cielo': ['CIELO S.A. - INSTITUICAO DE PAGAMENTO', 'CIELO SA - INSTITUICAO DE PAGAMENTO', 'CIELO IP'],
+  'Banco Original': [
+    'ORIGINAL',
+    'ORIGINAL - PRUDENCIAL',
+    'ORIGINAL PRUDENCIAL',
+    'BANCO ORIGINAL',
+    'BANCO ORIGINAL S.A.',
+    'BANCO ORIGINAL SA',
+    'BANCO ORIGINAL CFI',
+    'BANCO ORIGINAL S.A. CFI',
+    'BANCO ORIGINAL DO AGRONEGOCIO',
+    'ORIGINAL DO AGRONEGOCIO',
+    'ORIGINAL SOCIEDADE DE CREDITO DIRETO',
+    'ORIGINAL SCD',
+  ],
+  'Volkswagen Financial': [
+    'VOLKSWAGEN',
+    'BANCO VOLKSWAGEN',
+    'VOLKSWAGEN FINANCEIRA',
+    'VWFS',
+    'VW FINANCEIRA',
+    'VOLKSWAGEN BANK',
+  ],
+  'Nubank': [
+    'NU PAGAMENTOS S.A. - INSTITUICAO DE PAGAMENTO',
+    'NU PAGAMENTOS SA - INSTITUICAO DE PAGAMENTO',
+    'NU PAGAMENTOS IP',
+    'NU PAGAMENTOS',
+    'NUBANK',
+    'NUBANK E NU PAGAMENTOS S.A. - INSTITUICAO DE PAGAMENTO',
+    'NUBANK E NU PAGAMENTOS SA - INSTITUICAO DE PAGAMENTO',
+  ],
+};
+
+// ── Tab definitions with field ID hints ────────────────────
+// Field IDs correspond to the `i` values in dados and `id` in info.json
+// These are the known stable IDs from the BCB API (verified empirically).
+// Calculated field markers (negative IDs = calculated)
+const CALC_ROE = -1;        // Net Income / Equity * 100
+const CALC_EFFICIENCY = -2; // (Desp.Pessoal + Desp.Admin) / Receitas * 100
+
+// DRE (income statement) fields.
+// BCB IF Data accumulates DRE within each SEMESTER (not annually):
+//   Q1 = standalone, Q2 = H1_accum - Q1, Q3 = standalone, Q4 = H2_accum - Q3 (= Dec - Sep).
+const DRE_FIELDS = new Set([78187, ...Array.from({ length: 33 }, (_, i) => 78203 + i)]);
+
+const TABS = [
+  {id:'resumo', label:'Summary', hints:[
+    {ids:[78182],         label:'Total Assets',                    fmt:'brl'},
+    {ids:[78186],         label:'Equity',                          fmt:'brl'},
+    {ids:[78187],         label:'Net Income',                      fmt:'brl'},
+    {ids:[78183],         label:'Classified Credit Portfolio',     fmt:'brl'},
+    {ids:[78185],         label:'Funding',                         fmt:'brl'},
+    {ids:[79664],         label:'Basel Ratio',                     fmt:'pctdec', ref:{v:10.5,l:'Min. 10.5%'}},
+    {ids:[CALC_ROE],      label:'ROE (calculated)',                fmt:'pct', calc:'roe'},
+  ]},
+  {id:'ativo', label:'Assets', hints:[
+    {ids:[78182],         label:'Total Assets',                    fmt:'brl'},
+    {ids:[78189],         label:'Interfinancial Investments',      fmt:'brl'},
+    {ids:[78190],         label:'Securities and Derivatives',      fmt:'brl'},
+    {ids:[78191],         label:'Credit Operations',               fmt:'brl'},
+    {ids:[78193],         label:'Credit Ops Net of Provisions',    fmt:'brl'},
+    {ids:[78199],         label:'Other Credit Net of Provisions',  fmt:'brl'},
+    {ids:[78200],         label:'Other Realizable Assets',         fmt:'brl'},
+    {ids:[78201],         label:'Adjusted Permanent Assets',       fmt:'brl'},
+  ]},
+  {id:'dre', label:'Income Statement', hints:[
+    {ids:[78208],         label:'Financial Intermediation Revenues', fmt:'brl'},
+    {ids:[78213],         label:'Provision Result for Credit Losses', fmt:'brl'},
+    {ids:[78215],         label:'Financial Intermediation Result',   fmt:'brl'},
+    {ids:[78216],         label:'Service Fee Income',                fmt:'brl'},
+    {ids:[78217],         label:'Banking Fee Income',                fmt:'brl'},
+    {ids:[78218],         label:'Personnel Expenses',                fmt:'brl'},
+    {ids:[78219],         label:'Administrative Expenses',           fmt:'brl'},
+    {ids:[78220],         label:'Tax Expenses',                      fmt:'brl'},
+    {ids:[78221],         label:'Equity-Method Result',              fmt:'brl'},
+    {ids:[78222],         label:'Other Operating Income',            fmt:'brl'},
+    {ids:[78223],         label:'Other Operating Expenses',          fmt:'brl'},
+    {ids:[78187],         label:'Net Income',                        fmt:'brl'},
+    {ids:[CALC_ROE],      label:'ROE (calculated)',                  fmt:'pct', calc:'roe'},
+  ]},
+  // ── Credit portfolio tabs (dados_3, cadastro_1005) ──────
+  {id:'cred_pf', label:'Retail Portfolio', src:'d3', hints:[
+    {ids:[24452],  label:'Total Retail Portfolio',              fmt:'brl'},
+    {ids:[23227],  label:'Payroll-Deducted',                    fmt:'brl'},
+    {ids:[23235],  label:'Non Payroll-Deducted',                fmt:'brl'},
+    {ids:[23243],  label:'Credit Card',                         fmt:'brl'},
+    {ids:[23251],  label:'Vehicles',                            fmt:'brl'},
+    {ids:[23259],  label:'Housing',                             fmt:'brl'},
+    {ids:[23267],  label:'Rural and Agribusiness',              fmt:'brl'},
+    {ids:[23275],  label:'Other Credit',                        fmt:'brl'},
+    {ids:[23386],  label:'Offshore Portfolio',                  fmt:'brl'},
+  ]},
+  {id:'cred_pj', label:'Corporate Portfolio', src:'d3', hints:[
+    {ids:[24453],  label:'Total Corporate Portfolio',           fmt:'brl'},
+    {ids:[23283],  label:'Working Capital',                     fmt:'brl'},
+    {ids:[23299],  label:'Investment',                          fmt:'brl'},
+    {ids:[23291],  label:'Overdraft and Guaranteed Account',    fmt:'brl'},
+    {ids:[23307],  label:'Receivables Financing',               fmt:'brl'},
+    {ids:[23339],  label:'Foreign Trade',                       fmt:'brl'},
+    {ids:[23347],  label:'Other Credit',                        fmt:'brl'},
+    {ids:[23315],  label:'Infrastructure/Development/Project',  fmt:'brl'},
+    {ids:[23331],  label:'Rural and Agribusiness',              fmt:'brl'},
+    {ids:[23323],  label:'Housing',                             fmt:'brl'},
+    {ids:[23386],  label:'Offshore Portfolio',                  fmt:'brl'},
+  ]},
+  {id:'cred_cnae', label:'Corporate by Sector', src:'d3', hints:[
+    {ids:[24453],  label:'Total Corporate Portfolio',           fmt:'brl'},
+    {ids:[23051],  label:'Agriculture',                         fmt:'brl'},
+    {ids:[23067],  label:'Manufacturing',                       fmt:'brl'},
+    {ids:[23091],  label:'Construction',                        fmt:'brl'},
+    {ids:[42784],  label:'Utilities',                           fmt:'brl'},
+    {ids:[23059],  label:'Extractive Industries',               fmt:'brl'},
+    {ids:[23099],  label:'Commerce',                            fmt:'brl'},
+    {ids:[23163],  label:'Public Administration',               fmt:'brl'},
+    {ids:[23107],  label:'Transportation',                      fmt:'brl'},
+    {ids:[42792],  label:'Other',                               fmt:'brl'},
+    {ids:[23386],  label:'Offshore Portfolio',                  fmt:'brl'},
+  ]},
+  {id:'cred_porte', label:'Corporate by Size', src:'d3', hints:[
+    {ids:[24453],  label:'Total Corporate Portfolio',           fmt:'brl'},
+    {ids:[23363],  label:'Micro',                               fmt:'brl'},
+    {ids:[23364],  label:'Small',                               fmt:'brl'},
+    {ids:[23365],  label:'Medium',                              fmt:'brl'},
+    {ids:[23366],  label:'Large',                               fmt:'brl'},
+    {ids:[23386],  label:'Offshore Portfolio',                  fmt:'brl'},
+  ]},
+];
+
+const PLIM = {all:null, '5y':5, '3y':3, '1y':1};
+
+// ── Credit data: banks in cadastro_1005 (Conglomerados Financeiros) ──
+// These map the friendly bank name → c0 in cadastro_1005
+// (different from the prudential c0 in cadastro_1009!)
+const CREDIT_BANKS = {
+  'Itaú':10069, 'Banco do Brasil':49906, 'Caixa Econômica Federal':51626,
+  'Bradesco':10045, 'Santander':30379, 'BTG Pactual':49944, 'Safra':10083,
+  'BNDES':49905, 'Nubank':52058, 'XP':52120, 'Sicredi':1181521, 'Sicoob':51750,
+  'Banrisul':10079, 'Votorantim':10070, 'C6 Bank':52072, 'Inter':10166,
+  'Daycoval':10078, 'BRB':10058, 'ABC Brasil':10076, 'BMG':10052,
+  'Agibank':51956, 'PicPay':52632, 'Banco Original':null,
+  'Mercantil do Brasil':10067, 'Pine':10074, 'Porto Seguro':51444,
+  'Citibank':30403, 'Cielo':1027058, 'Mercado Pago':10573521,
+  'PagSeguro':52182, 'Volkswagen Financial':null, 'Stone':null,
+};
+// Set of tab IDs that use dados_3 (credit data)
+const CREDIT_TAB_IDS = new Set(['cred_pf','cred_pj','cred_cnae','cred_porte']);
+// Summary metrics that should display market share against system totals (dados_1)
+const SUMMARY_SHARE_FIELD_IDS = new Set([78182, 78186, 78187, 78183, 78185]);
+
+// ── Entity merging for pre-2025 data ─────────────────────────
+// Before 2025, some banks were split across multiple prudential conglomerates
+// that were later consolidated. For these, we sum the companion entity's values
+// into the primary entity to produce a consistent time series.
+// Format: { bankName: { prefixes: [...], knownC0_1009: [...], knownC0_1005: [...] } }
+// knownC0 are hardcoded c0 codes for companions found in cadastro_1009 / _1005.
+// prefixes are used as fallback to find companions dynamically in cadastroMap.
+const MERGE_COMPANIONS = {
+  'Nubank': {
+    prefixes: ['NU PAGAMENTOS', 'NU FINANCEIRA', 'NUBANK'],
+    // All companion names to look for (dynamically matched against cadastro names)
+    companionNames: [
+      'NU PAGAMENTOS S.A. - INSTITUICAO DE PAGAMENTO',
+      'NU PAGAMENTOS IP',
+      'NU FINANCEIRA S.A. - CREDITO, FINANCIAMENTO E INVESTIMENTO',
+      'NU FINANCEIRA S.A. - CFI',
+      'NU FINANCEIRA',
+    ],
+    contains: ['NU PAGAMENTOS', 'NU FINANCEIRA'],
+  },
+};
+
+
+// ── State ──────────────────────────────────────────────────
+const S = {
+  sel: new Set(DEFAULT_SEL),
+  tab: 'resumo',
+  period: '3y',
+  gran: 'trimestral',
+  allPeriods: [],      // All available YYYYMM from BCB
+  cadastroMap: {},     // c0 (int) → {c2: name, bank: BANKS entry or null}
+  bankC0Map: {},       // bank.c → c0 (int) for fast lookup (cadastro_1009)
+  creditC0Map: {},     // bank.c → c0 (int) for credit data (cadastro_1005)
+  infoMap: {},         // field id → field name
+  dataCache: {},       // `${anomes}` → {c0 → {fieldId → value}}
+  dataTotalsCache: {}, // `${anomes}` → {fieldId → system total} for dados_1
+  cad1009AllC0s: new Set(), // fallback valid c0 universe for prudential-level totals
+  cad1005AllC0s: new Set(), // fallback valid c0 universe for credit-level totals
+  creditCache: {},     // `${anomes}` → {c0 → {fieldId → value}} for dados_3
+  creditTotalsCache: {}, // `${anomes}` → {fieldId → total do sistema} for dados_3
+  charts: {},
+  metric: {},
+};
+
+// ── Utility ────────────────────────────────────────────────
+function setSt(h) { document.getElementById('sbt').innerHTML = h; }
+function showLoad(v, t='', s='') {
+  document.getElementById('lov').classList.toggle('vis', v);
+  if (v) {
+    document.getElementById('lt').textContent = t;
+    document.getElementById('ls').textContent = s;
+    document.getElementById('pi').style.width = '0';
+    document.getElementById('pt').textContent = '';
+  }
+}
+function setP(d, t) {
+  document.getElementById('pi').style.width = (t ? (d/t*100) : 0) + '%';
+  document.getElementById('pt').textContent = `${d} / ${t}`;
+  document.getElementById('ls').textContent = 'Loading periods...';
+}
+
+function fmtT(a) {
+  const y = String(a).slice(0,4), m = String(a).slice(4,6);
+  if (S.gran === 'anual') return y;
+  return ({'03':'1Q','06':'2Q','09':'3Q','12':'4Q'}[m]||'') + y.slice(2);
+}
+
+function fmtV(v, fmt) {
+  if (v === null || v === undefined || isNaN(v)) return '–';
+  if (fmt === 'pctdec') return (v * 100).toFixed(1) + '%'; // stored as decimal 0.165 → 16.5%
+  if (fmt === 'pct') return v.toFixed(1) + '%';
+  if (fmt === 'num') {
+    if (v >= 1e9) return (v/1e9).toFixed(1) + 'B';
+    if (v >= 1e6) return (v/1e6).toFixed(1) + 'M';
+    if (v >= 1e3) return (v/1e3).toFixed(0) + 'K';
+    return v.toFixed(0);
+  }
+  // BRL: chart values are in R$ millions (raw BCB values / 1e6)
+  const abs = Math.abs(v);
+  if (abs >= 1e6) return 'R$' + (v/1e6).toFixed(1) + 'T';
+  if (abs >= 1e3) return 'R$' + (v/1e3).toFixed(1) + 'B';
+  if (abs >= 1) return 'R$' + v.toFixed(0) + 'M';
+  if (abs >= 0.001) return 'R$' + (v * 1e3).toFixed(0) + 'K';
+  return 'R$' + v.toFixed(2) + 'M';
+}
+
+// Data label/tick formatter WITHOUT units/suffixes (keeps only plain numbers)
+function fmtVNoUnit(v, fmt) {
+  if (v === null || v === undefined || isNaN(v)) return '';
+  const n = parseFloat(v);
+  if (!Number.isFinite(n)) return '';
+  const decimals = (fmt === 'pct' || fmt === 'pctdec') ? 1 : (Math.abs(n) < 100 ? 1 : 0);
+  return n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: decimals });
+}
+
+function toNum(v) {
+  const n = parseFloat(v);
+  return Number.isFinite(n) ? n : 0;
+}
+
+// ── Merge companion entities into primary bank ──────────────
+// For pre-2025 periods, some banks (e.g. Nubank) were split across
+// multiple prudential conglomerates. This function finds companion
+// entities in the parsed data and sums their field values into the
+// primary bank's entry. Only banks listed in MERGE_COMPANIONS are merged.
+function mergeNameMatches(name, config) {
+  const upperName = normTxt(name);
+  if (!upperName) return false;
+  if ((config.companionNames || []).some(n => upperName === normTxt(n))) return true;
+  if ((config.prefixes || []).some(prefix => upperName.startsWith(normTxt(prefix)))) return true;
+  if ((config.contains || []).some(token => upperName.includes(normTxt(token)))) return true;
+  return false;
+}
+
+function mergeCompanionEntities(parsed, c0Map, opts = {}) {
+  const providedNameByC0 = opts.nameByC0 || null;
+  const nameByC0 = providedNameByC0 || Object.fromEntries(
+    Object.entries(S.cadastroMap).map(([c0Str, entry]) => [parseInt(c0Str), entry && entry.c2 ? entry.c2 : ''])
+  );
+
+  for (const [bankName, config] of Object.entries(MERGE_COMPANIONS)) {
+    const primaryC0 = c0Map[bankName];
+    if (!primaryC0) continue;
+
+    // Collect ALL c0 codes that could be the primary or companions.
+    // Strategy: use provided nameByC0 (period cadastro) when available, else global cadastroMap.
+    const allMatchingC0s = new Set([primaryC0]);
+    for (const [c0Raw, entityName] of Object.entries(nameByC0)) {
+      const c0 = parseInt(c0Raw);
+      if (!Number.isFinite(c0) || !entityName) continue;
+      if (mergeNameMatches(entityName, config)) allMatchingC0s.add(c0);
+    }
+
+    // Determine the "main" c0: the one with the most data (biggest total assets or credit)
+    // among all matching c0s that have data in parsed.
+    let bestC0 = primaryC0;
+    let bestScore = 0;
+    for (const c0 of allMatchingC0s) {
+      if (!parsed[c0]) continue;
+      const fields = parsed[c0];
+      // Score: sum of absolute values of key fields (ativo total + credit PF + credit PJ)
+      const score = Math.abs(toNum(fields[78182])) + Math.abs(toNum(fields[24452])) 
+                  + Math.abs(toNum(fields[24453])) + Math.abs(toNum(fields[78186]));
+      if (score > bestScore) {
+        bestScore = score;
+        bestC0 = c0;
+      }
+    }
+
+    // Ensure the primary has data; if not, try bestC0
+    if (!parsed[primaryC0] && parsed[bestC0]) {
+      parsed[primaryC0] = { ...parsed[bestC0] };
+    }
+    if (!parsed[primaryC0]) continue;
+
+    // Now merge ALL other matching c0s into primaryC0
+    let mergedAny = false;
+    for (const c0 of allMatchingC0s) {
+      if (c0 === primaryC0) continue;
+      if (!parsed[c0]) continue;
+      if (parsed[c0] === parsed[primaryC0]) continue;
+      
+      const companionFields = parsed[c0];
+      const primaryFields = parsed[primaryC0];
+      let fieldsMerged = 0;
+      for (const [fid, val] of Object.entries(companionFields)) {
+        if (val == null || isNaN(val)) continue;
+        const pv = primaryFields[fid];
+        if (pv != null && !isNaN(pv)) {
+          primaryFields[fid] = parseFloat(pv) + parseFloat(val);
+        } else {
+          primaryFields[fid] = parseFloat(val);
+        }
+        fieldsMerged++;
+      }
+      if (fieldsMerged > 0) {
+        const compName = nameByC0[c0] || (S.cadastroMap[c0] ? S.cadastroMap[c0].c2 : c0);
+        console.log('[IF Data] Merged companion', compName, '(c0=' + c0 + ',', fieldsMerged, 'fields) into', bankName, '(c0=' + primaryC0 + ')');
+        mergedAny = true;
+      }
+    }
+    if (!mergedAny && allMatchingC0s.size > 1) {
+      console.warn('[IF Data] MERGE: found', allMatchingC0s.size, 'c0 codes for', bankName, 'but no companion data in parsed. C0s:', [...allMatchingC0s]);
+    }
+  }
+}
+
+// Score candidate credit entities so we keep the best row when multiple c0 map to the same bank.
+function creditEntityScore(fields) {
+  if (!fields) return 0;
+  const core = Math.abs(toNum(fields[24452])) + Math.abs(toNum(fields[24453])) + Math.abs(toNum(fields[23386]));
+  if (core > 0) return core;
+  let count = 0;
+  for (const k in fields) {
+    if (fields[k] != null && !isNaN(fields[k])) count++;
+  }
+  return count;
+}
+
+function pickCreditEntity(parsed, meta, canonicalC0, sourceC0, fields, priority) {
+  if (canonicalC0 == null || !fields) return false;
+  const score = creditEntityScore(fields);
+  const prev = meta[canonicalC0];
+  if (!prev) {
+    parsed[canonicalC0] = { ...fields };
+    meta[canonicalC0] = { priority, score, sourceC0 };
+    return true;
+  }
+  const prevHasData = prev.score > 0;
+  const currHasData = score > 0;
+
+  // If the existing pick is effectively empty and the new candidate has real data,
+  // always prefer the data-bearing row (fixes historical alias vs. canonical-zero cases).
+  if (currHasData && !prevHasData) {
+    parsed[canonicalC0] = { ...fields };
+    meta[canonicalC0] = { priority, score, sourceC0 };
+    return true;
+  }
+  if (!currHasData && prevHasData) return false;
+
+  // Preserve existing best row, but backfill missing/zero fields from this candidate.
+  // This avoids losing PF/PJ sub-series when one c0 has partial coverage only.
+  const target = parsed[canonicalC0] || {};
+  let backfilled = 0;
+  for (const [fid, rawVal] of Object.entries(fields)) {
+    if (rawVal == null || isNaN(rawVal)) continue;
+    const next = parseFloat(rawVal);
+    if (!Number.isFinite(next)) continue;
+    const prevRaw = target[fid];
+    const prevNum = (prevRaw != null && !isNaN(prevRaw)) ? parseFloat(prevRaw) : null;
+    const prevMissing = prevNum == null || Math.abs(prevNum) < 1e-12;
+    if (prevMissing && Math.abs(next) >= 1e-12) {
+      target[fid] = next;
+      backfilled++;
+    }
+  }
+  if (backfilled > 0) {
+    parsed[canonicalC0] = target;
+    meta[canonicalC0] = { ...prev, score: Math.max(prev.score, score) };
+  }
+
+  if (priority > prev.priority || (priority === prev.priority && score > prev.score)) {
+    parsed[canonicalC0] = { ...fields };
+    meta[canonicalC0] = { priority, score, sourceC0 };
+    return true;
+  }
+  return false;
+}
+
+function dataEntityScore(fields) {
+  if (!fields) return 0;
+  const core = Math.abs(toNum(fields[78182])) + Math.abs(toNum(fields[78186]))
+    + Math.abs(toNum(fields[78183])) + Math.abs(toNum(fields[78185]));
+  if (core > 0) return core;
+  let count = 0;
+  for (const k in fields) {
+    if (fields[k] != null && !isNaN(fields[k])) count++;
+  }
+  return count;
+}
+
+function pickDataEntity(parsed, meta, canonicalC0, sourceC0, fields, priority) {
+  if (canonicalC0 == null || !fields) return false;
+  const score = dataEntityScore(fields);
+  const prev = meta[canonicalC0];
+  if (!prev) {
+    parsed[canonicalC0] = { ...fields };
+    meta[canonicalC0] = { priority, score, sourceC0 };
+    return true;
+  }
+
+  // Backfill missing/zero fields so one partial c0 does not erase DRE line continuity.
+  const target = parsed[canonicalC0] || {};
+  let backfilled = 0;
+  for (const [fid, rawVal] of Object.entries(fields)) {
+    if (rawVal == null || isNaN(rawVal)) continue;
+    const next = parseFloat(rawVal);
+    if (!Number.isFinite(next)) continue;
+    const prevRaw = target[fid];
+    const prevNum = (prevRaw != null && !isNaN(prevRaw)) ? parseFloat(prevRaw) : null;
+    const prevMissing = prevNum == null || Math.abs(prevNum) < 1e-12;
+    if (prevMissing && Math.abs(next) >= 1e-12) {
+      target[fid] = next;
+      backfilled++;
+    }
+  }
+  if (backfilled > 0) parsed[canonicalC0] = target;
+
+  if (priority > prev.priority || (priority === prev.priority && score > prev.score)) {
+    parsed[canonicalC0] = { ...fields };
+    meta[canonicalC0] = { priority, score, sourceC0 };
+    return true;
+  }
+  return false;
+}
+
+function updateGranBadge() {
+  const pts = getActivePoints();
+  const label = S.gran === 'anual' ? `${pts.length} years` : `${pts.length} quarters`;
+  document.getElementById('gran-badge').textContent = label;
+}
+
+// ── Period helpers ──────────────────────────────────────────
+function getAnnualPoints() {
+  const all = S.allPeriods.filter(p => p >= 201503);
+  const byYear = {};
+  for (const p of all) {
+    const y = Math.floor(p / 100);
+    if (!byYear[y] || p > byYear[y]) byYear[y] = p;
+  }
+  return Object.values(byYear).sort((a,b) => a - b);
+}
+
+function getQuarterlyPoints() {
+  return S.allPeriods.filter(p => p >= 201503);
+}
+
+function getActivePoints() {
+  const base = S.gran === 'anual' ? getAnnualPoints() : getQuarterlyPoints();
+  const lim = PLIM[S.period];
+  if (!lim) return base;
+  if (S.gran === 'anual') return base.slice(-lim);
+  return base.slice(-lim * 4);
+}
+
+// ── Fetch helpers ──────────────────────────────────────────
+async function fetchJSON(path, anomes) {
+  const base = anomes ? baseForPeriod(anomes) : BASE_REST_OLD;
+  const url = base + path;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`HTTP ${r.status} for ${path}`);
+  return r.json();
+}
+
+async function fetchDados(anomes) {
+  const key = String(anomes);
+  if (S.dataCache[key] && S.dataTotalsCache[key]) return S.dataCache[key];
+
+  // Check sessionStorage
+  const ssKey = 'ifd_v2025names_' + key;
+  const ssTotKey = 'ifdtot_v2025names_' + key;
+  try {
+    const cached = sessionStorage.getItem(ssKey);
+    if (cached) {
+      S.dataCache[key] = JSON.parse(cached);
+      const cachedTot = sessionStorage.getItem(ssTotKey);
+      if (cachedTot) {
+        S.dataTotalsCache[key] = JSON.parse(cachedTot);
+        return S.dataCache[key];
+      }
+    }
+  } catch(e) {}
+
+  const is2025 = parseInt(anomes) >= 202500;
+  const raw = await fetchJSON(`${anomes}/dados${anomes}_1.json`, anomes);
+  const periodCadC0s = new Set();
+  try {
+    const cad1009 = await fetchJSON(`${anomes}/cadastro${anomes}_1009.json`, anomes);
+    for (const entry of cad1009) {
+      const c0 = parseInt(entry.c0);
+      periodCadC0s.add(c0);
+      S.cad1009AllC0s.add(c0);
+      // Always refresh mapping with period-specific cadastro to avoid stale c0→bank assignments.
+      const bank = matchBank(entry.c2);
+      S.cadastroMap[c0] = { c2: entry.c2, bank };
+    }
+  } catch(e) {
+    console.warn('[IF Data] Per-period cadastro_1009 load failed for', anomes);
+  }
+
+  // Parse: build {c0 → {fieldId → value}}
+  // For 2025+, entity c0 codes changed. We need to map 2025 c0 back to old c0
+  // so the rest of the code can use bankC0Map consistently.
+  const parsed = {};
+  const totals = {};
+  const selectedDataMeta = {}; // canonical prudential c0 -> {priority, score, sourceC0}
+  const totalsFilter = periodCadC0s.size
+    ? periodCadC0s
+    : (S.cad1009AllC0s && S.cad1009AllC0s.size ? S.cad1009AllC0s : null);
+  for (const ent of raw.values) {
+    let c0 = ent.e;
+
+    // System totals for market share denominators.
+    if (!totalsFilter || totalsFilter.has(ent.e)) {
+      for (const f of ent.v) {
+        const n = toNum(f.v);
+        totals[f.i] = (totals[f.i] || 0) + n;
+        if (is2025 && FIELD_REMAP_2025[f.i] !== undefined) {
+          const oldId = FIELD_REMAP_2025[f.i];
+          totals[oldId] = (totals[oldId] || 0) + n;
+        }
+      }
+    }
+
+    // If 2025 entity, check if we can map to old c0 for consistency
+    if (is2025 && S.bankC0Map2025) {
+      // Find which bank this 2025 c0 belongs to
+      for (const [bankName, c0_2025] of Object.entries(S.bankC0Map2025)) {
+        if (c0_2025 === c0) {
+          // Also store under old c0 so the rest of the code can find it
+          const oldC0 = S.bankC0Map[bankName];
+          if (oldC0 && oldC0 !== c0) {
+            // Make sure cadastroMap knows about both
+            if (!S.cadastroMap[c0]) {
+              S.cadastroMap[c0] = S.cadastroMap[oldC0] || { c2: bankName, bank: BANKS.find(b => b.c === bankName) };
+            }
+          }
+          break;
+        }
+      }
+    }
+    if (!S.cadastroMap[c0]) continue;
+    const fields = {};
+    for (const f of ent.v) {
+      // For 2025+, remap new field IDs back to old equivalents
+      if (is2025 && FIELD_REMAP_2025[f.i] !== undefined) {
+        fields[FIELD_REMAP_2025[f.i]] = f.v;
+      }
+      fields[f.i] = f.v;  // always keep original too
+    }
+    // Compute aggregate DRE fields for 2025+ that map to old composite fields
+    if (is2025) {
+      // 78208 = Receitas de Intermediação Financeira (old was TOTAL of all revenue items)
+      // = Rendas Aplic.Interfinanceiras(141825) + Rendas TVM(141830) + Rendas Op.Crédito(141835)
+      //   + Resultado Op.Câmbio(141836) + Resultado Aplic.Compulsórias(141837)
+      const revParts = [fields[141825], fields[141830], fields[141835], fields[141836], fields[141837]];
+      if (revParts.some(v => v !== undefined && !isNaN(v))) {
+        fields[78208] = revParts.reduce((acc, v) => acc + (v == null || isNaN(v) ? 0 : parseFloat(v)), 0);
+      }
+      // 78216 = Rendas de Prestação de Serviços (old was TOTAL service fees)
+      // = Resultado Transações Pagamento(141855) + Outras Rendas Prestação Serviços(141857)
+      const svcParts = [fields[141855], fields[141857]];
+      if (svcParts.some(v => v !== undefined && !isNaN(v))) {
+        fields[78216] = svcParts.reduce((acc, v) => acc + (v == null || isNaN(v) ? 0 : parseFloat(v)), 0);
+      }
+      // 78203 = Rendas de Aplicações Interfinanceiras (direct mapping, was missing)
+      if (fields[141825] !== undefined) fields[78203] = fields[141825];
+    }
+    parsed[c0] = fields; // Keep raw row for fallback/debug
+
+    // Canonicalize rows under each bank's primary prudential c0 so quarter-over-quarter
+    // deaccumulation (Q2/Q4) uses a stable entity key even if raw c0 aliases vary by period.
+    const cadEntry = S.cadastroMap[c0];
+    if (cadEntry && cadEntry.bank) {
+      const bankName = cadEntry.bank.c;
+      const canonicalC0 = S.bankC0Map[bankName] || c0;
+      // For merge-companion banks in pre-2025 (e.g., Nubank), keep raw mapping and let
+      // explicit merge logic handle consolidation to avoid double-counting.
+      if (!(MERGE_COMPANIONS[bankName] && !is2025)) {
+        const priority = (canonicalC0 === c0) ? 3 : 2;
+        pickDataEntity(parsed, selectedDataMeta, canonicalC0, c0, fields, priority);
+      }
+    }
+
+    // Also store under old c0 if this is a 2025 entity with a different old c0
+    if (is2025 && S.bankC0Map2025) {
+      const entry = S.cadastroMap[c0];
+      if (entry && entry.bank) {
+        const oldC0 = S.bankC0Map[entry.bank.c];
+        if (oldC0 && oldC0 !== c0) {
+          pickDataEntity(parsed, selectedDataMeta, oldC0, c0, fields, 4);
+        }
+      }
+    }
+  }
+
+  // ── POST-PROCESSING: guarantee data accessibility via primary c0 ──
+  // Handles edge cases where cadastroMap matching fails but bankC0Map2025 is correct
+  if (S.bankC0Map2025) {
+    for (const bank of BANKS) {
+      const oldC0 = S.bankC0Map[bank.c];
+      const newC0 = S.bankC0Map2025[bank.c];
+      if (!oldC0 || !newC0 || oldC0 === newC0) continue;
+      // Sync data between old and new c0 in BOTH directions
+      if (parsed[newC0] && !parsed[oldC0]) parsed[oldC0] = parsed[newC0];
+      if (parsed[oldC0] && !parsed[newC0]) parsed[newC0] = parsed[oldC0];
+    }
+  }
+
+  // ── MERGE COMPANION ENTITIES (pre-2025 only) ──
+  // Sum fields from companion entities into the primary bank entity.
+  // E.g., Nubank = "NU PAGAMENTOS - PRUDENCIAL" + companion "NU PAGAMENTOS S.A. - IP"
+  if (!is2025) {
+    mergeCompanionEntities(parsed, S.bankC0Map);
+  }
+
+  S.dataCache[key] = parsed;
+  S.dataTotalsCache[key] = totals;
+
+  // Cache in sessionStorage (best-effort)
+  try {
+    sessionStorage.setItem(ssKey, JSON.stringify(parsed));
+    sessionStorage.setItem(ssTotKey, JSON.stringify(totals));
+  } catch(e) {}
+
+  return parsed;
+}
+
+// ── Fetch credit portfolio data (dados_3, cadastro_1005) ──
+async function fetchDados3(anomes) {
+  const key = String(anomes);
+  if (S.creditCache[key] && S.creditTotalsCache[key]) return S.creditCache[key];
+
+  // Check sessionStorage
+  const ssKey = 'ifd3_v2025names_' + key;
+  const ssTotKey = 'ifd3tot_v2025names_' + key;
+  try {
+    const cached = sessionStorage.getItem(ssKey);
+    if (cached) {
+      S.creditCache[key] = JSON.parse(cached);
+      const cachedTot = sessionStorage.getItem(ssTotKey);
+      if (cachedTot) {
+        S.creditTotalsCache[key] = JSON.parse(cachedTot);
+        return S.creditCache[key];
+      }
+    }
+  } catch(e) {}
+
+  const raw = await fetchJSON(`${anomes}/dados${anomes}_3.json`, anomes);
+  const is2025 = parseInt(anomes) >= 202500;
+
+  // Parse: build {c0 → {fieldId → value}}
+  const parsed = {};
+  const totals = {};
+  const selectedMeta = {}; // canonical credit c0 -> {priority, score, sourceC0}
+  let periodNames1005 = null;
+
+  if (is2025) {
+    // In 2025+, credit data (dados_3) uses PRUDENTIAL c0 (cadastro_1009)
+    // instead of old financial conglomerate c0 (cadastro_1005).
+    // Use cadastroMap (which has correct prudential→bank mappings) to identify
+    // each entity, then store under the authoritative CREDIT_BANKS c0.
+    
+    // Load THIS period's cadastro_1009 to get the set of valid entity c0 codes.
+    // This filters out sub-entities that may exist in dados_3 but shouldn't be
+    // summed into the system total (avoids double-counting).
+    const periodCadC0s = new Set();
+    try {
+      const cad1009 = await fetchJSON(`${anomes}/cadastro${anomes}_1009.json`, anomes);
+      for (const entry of cad1009) {
+        const c0 = parseInt(entry.c0);
+        periodCadC0s.add(c0);
+        S.cad1009AllC0s.add(c0);
+        // Always refresh mapping with period-specific cadastro to avoid stale c0→bank assignments.
+        const bank = matchBank(entry.c2);
+        S.cadastroMap[c0] = { c2: entry.c2, bank };
+      }
+    } catch(e) {
+      console.warn('[IF Data] Per-period cadastro_1009 load failed for', anomes);
+    }
+
+    let matched2025 = 0;
+    const totalsFilter = periodCadC0s.size
+      ? periodCadC0s
+      : (S.cad1009AllC0s && S.cad1009AllC0s.size ? S.cad1009AllC0s : null);
+    for (const ent of raw.values) {
+      // Only accumulate totals for entities that exist in this period's cadastro.
+      // This prevents double-counting when dados_3 contains multiple aggregation levels.
+      if (!totalsFilter || totalsFilter.has(ent.e)) {
+        for (const f of ent.v) {
+          totals[f.i] = (totals[f.i] || 0) + toNum(f.v);
+        }
+      }
+      const c0 = ent.e;
+      const cadEntry = S.cadastroMap[c0];
+      if (!cadEntry || !cadEntry.bank) continue;
+      const bankName = cadEntry.bank.c;
+      // Prefer existing canonical c0 map to keep full historical continuity.
+      // Fallback chain covers banks that were renamed/reclassified in 2025 (e.g., Banco Original).
+      const creditC0 = S.creditC0Map[bankName]
+        ?? CREDIT_BANKS[bankName]
+        ?? ((S.creditC0Map2025 || {})[bankName])
+        ?? ((S.bankC0Map2025 || {})[bankName])
+        ?? ((S.bankC0Map || {})[bankName])
+        ?? null;
+      if (creditC0 == null) continue;
+      const fields = {};
+      for (const f of ent.v) { fields[f.i] = f.v; }
+      parsed[c0] = fields; // Keep raw prudential c0 too (debug/fallback)
+      if (pickCreditEntity(parsed, selectedMeta, creditC0, c0, fields, 3)) {
+        matched2025++;
+      }
+    }
+    console.log('[IF Data] Credit 2025:', anomes, 'matched=', matched2025, ', entities in dados_3=', raw.values.length, ', in cadastro_1009=', periodCadC0s.size, ', totals filtered=', !!totalsFilter);
+  } else {
+    // Old era: credit data uses cadastro_1005 entity IDs which CHANGE between periods.
+    // Load THIS period's cadastro_1005 to get the correct c0 for each bank in this period.
+    // This guarantees 100% coverage regardless of historical ID changes.
+    let periodCadMap = new Map(); // c0_in_this_period → canonical bank name
+    const periodAllC0s = new Set(); // ALL c0 codes in cadastro_1005 (for totals filtering)
+    const companionCanonicalByC0 = new Map(); // c0_in_this_period -> canonical c0 (merge companions)
+    try {
+      const cad1005 = await fetchJSON(`${anomes}/cadastro${anomes}_1005.json`, anomes);
+      periodNames1005 = {};
+      for (const entry of cad1005) {
+        const c0 = parseInt(entry.c0);
+        periodAllC0s.add(c0); // Track ALL entities, not just matched banks
+        S.cad1005AllC0s.add(c0);
+        periodNames1005[c0] = entry.c2;
+        const bank = matchBank(entry.c2);
+        if (bank) {
+          periodCadMap.set(c0, bank.c);
+        }
+        // Explicit companion mapping (e.g., Nubank NU PAGAMENTOS + NU FINANCEIRA)
+        for (const [mergeBank, config] of Object.entries(MERGE_COMPANIONS)) {
+          const canonicalC0 = S.creditC0Map[mergeBank];
+          if (canonicalC0 == null) continue;
+          if (mergeNameMatches(entry.c2, config)) {
+            companionCanonicalByC0.set(c0, canonicalC0);
+            break;
+          }
+        }
+      }
+    } catch(e) {
+      console.warn('[IF Data] Per-period cadastro_1005 load failed for', anomes, '- falling back to prebuilt map');
+    }
+
+    // Build candidate maps with priorities to avoid wrong overrides:
+    // P3 exact canonical c0 > P2 period cadastro alias > P1 historical alias.
+    const exactCanonicalByC0 = new Map();   // canonical c0 -> canonical c0
+    const periodCanonicalByC0 = new Map();  // period-specific alias c0 -> canonical c0
+    const aliasCanonicalByC0 = new Map();   // historical alias c0 -> canonical c0
+
+    for (const canonicalC0 of Object.values(S.creditC0Map)) {
+      if (canonicalC0 != null) exactCanonicalByC0.set(canonicalC0, canonicalC0);
+    }
+
+    // 1) From per-period cadastro (most accurate alias source for the period)
+    for (const [c0, bankName] of periodCadMap) {
+      const canonicalC0 = S.creditC0Map[bankName];
+      if (canonicalC0 != null) {
+        if (!periodCanonicalByC0.has(c0)) periodCanonicalByC0.set(c0, canonicalC0);
+      }
+    }
+    // 2) From prebuilt creditC0Map + creditC0All (fallback aliases)
+    for (const [bankName, canonicalC0] of Object.entries(S.creditC0Map)) {
+      if (canonicalC0 == null) continue;
+      const allC0s = S.creditC0All && S.creditC0All[bankName];
+      if (allC0s) {
+        for (const c0 of allC0s) {
+          if (!aliasCanonicalByC0.has(c0)) aliasCanonicalByC0.set(c0, canonicalC0);
+        }
+      }
+    }
+
+    const totalsFilter = periodAllC0s.size
+      ? periodAllC0s
+      : (S.cad1005AllC0s && S.cad1005AllC0s.size ? S.cad1005AllC0s : null);
+    for (const ent of raw.values) {
+      // CRITICAL: Only accumulate totals for entities in cadastro_1005 (conglomerate level).
+      // dados_3 may contain entities at multiple aggregation levels (e.g., individual
+      // institutions AND their parent conglomerates), and summing all would double-count.
+      if (!totalsFilter || totalsFilter.has(ent.e)) {
+        for (const f of ent.v) {
+          totals[f.i] = (totals[f.i] || 0) + toNum(f.v);
+        }
+      }
+      const c0 = ent.e;
+      let canonicalC0 = null;
+      let priority = 0;
+      if (exactCanonicalByC0.has(c0)) {
+        canonicalC0 = exactCanonicalByC0.get(c0);
+        priority = 3;
+      } else if (periodCanonicalByC0.has(c0)) {
+        canonicalC0 = periodCanonicalByC0.get(c0);
+        priority = 2;
+      } else if (aliasCanonicalByC0.has(c0)) {
+        canonicalC0 = aliasCanonicalByC0.get(c0);
+        priority = 1;
+      } else if (companionCanonicalByC0.has(c0)) {
+        canonicalC0 = companionCanonicalByC0.get(c0);
+        priority = 2;
+      }
+      if (canonicalC0 == null) continue;
+      const fields = {};
+      for (const f of ent.v) { fields[f.i] = f.v; }
+      parsed[c0] = fields; // Keep alias row available for fallback/debug
+      pickCreditEntity(parsed, selectedMeta, canonicalC0, c0, fields, priority);
+    }
+    console.log('[IF Data] Credit old-era', anomes, ': entities in dados_3=', raw.values.length, ', in cadastro_1005=', periodAllC0s.size, ', totals filtered=', !!totalsFilter);
+  }
+
+  // ── POST-PROCESSING: guarantee credit data accessibility via primary creditC0Map c0 ──
+  // Covers edge cases where entity-level matching missed some banks
+  for (const bank of BANKS) {
+    const creditC0 = S.creditC0Map[bank.c];
+    if (!creditC0) continue;
+    // Already have data under primary c0?
+    if (parsed[creditC0]) continue;
+    // Try 2025 prudential c0
+    const c0Prud = (S.bankC0Map2025 || {})[bank.c];
+    if (c0Prud && parsed[c0Prud]) { parsed[creditC0] = parsed[c0Prud]; continue; }
+    // Try 2025 credit c0
+    const c0Cred = (S.creditC0Map2025 || {})[bank.c];
+    if (c0Cred && parsed[c0Cred]) { parsed[creditC0] = parsed[c0Cred]; continue; }
+    // Try all known credit c0 aliases
+    const allC0s = S.creditC0All && S.creditC0All[bank.c];
+    if (allC0s) {
+      for (const altC0 of allC0s) {
+        if (parsed[altC0]) { parsed[creditC0] = parsed[altC0]; break; }
+      }
+    }
+  }
+
+  // ── MERGE COMPANION ENTITIES for credit data (pre-2025 only) ──
+  if (!is2025) {
+    mergeCompanionEntities(parsed, S.creditC0Map, periodNames1005 ? { nameByC0: periodNames1005 } : {});
+  }
+
+  S.creditCache[key] = parsed;
+  S.creditTotalsCache[key] = totals;
+
+  // Cache in sessionStorage (best-effort, dados_3 is large so may fail)
+  try {
+    sessionStorage.setItem(ssKey, JSON.stringify(parsed));
+    sessionStorage.setItem(ssTotKey, JSON.stringify(totals));
+  } catch(e) {}
+
+  return parsed;
+}
+
+// ── Matching banks from cadastro ───────────────────────────
+// Normalize accented characters for matching (ITAÚ → ITAU, ECONÔMICA → ECONOMICA)
+function stripAccents(s) {
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+function normTxt(s) {
+  return stripAccents(String(s || '').toUpperCase()).replace(/\s+/g, ' ').trim();
+}
+
+function normMatchTxt(s) {
+  return normTxt(s)
+    // Normalize corporate suffix punctuation/variants
+    .replace(/[.,]/g, ' ')
+    .replace(/\//g, ' ')
+    .replace(/\bS A\b/g, 'SA')
+    // Normalize common abbreviation used by BACEN labels
+    .replace(/\bBCO\b/g, 'BANCO')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function stripPrudentialSuffix(s) {
+  return String(s || '').replace(/\s*-\s*PRUDENCIAL\b/g, '').trim();
+}
+
+function matchBank(cadName) {
+  const upper = normMatchTxt(cadName);
+  if (!upper) return null;
+
+  // Exact match on prudential/common name (normalized)
+  let b = BANKS.find(b =>
+    upper === normMatchTxt(b.p) ||
+    upper === normMatchTxt(b.c) ||
+    stripPrudentialSuffix(upper) === stripPrudentialSuffix(normMatchTxt(b.p))
+  );
+  if (b) return b;
+
+  // Controlled prefix matching; avoid greedy "includes" that captured wrong entities.
+  const upperNoPrud = stripPrudentialSuffix(upper);
+  const noBankPrefix = upper.replace(/^BANCO\s+/, '').trim();
+  const noBankPrefixNoPrud = stripPrudentialSuffix(noBankPrefix);
+  const startsWithAlias = (name, alias) =>
+    name === alias || name.startsWith(alias + ' ') || name.startsWith(alias + ' -') || name.startsWith(alias + '/');
+
+  let best = null;
+  let bestLen = 0;
+  for (const bank of BANKS) {
+    const aliases = new Set();
+    const addAlias = (txt) => {
+      const n = normMatchTxt(txt);
+      if (n.length >= 2) aliases.add(n);
+      const nNoPrud = stripPrudentialSuffix(n);
+      if (nNoPrud.length >= 2) aliases.add(nNoPrud);
+    };
+    const prudToken = normMatchTxt(bank.p).split(' - ')[0].trim();
+    const commonName = normMatchTxt(bank.c);
+    if (prudToken.length >= 3) addAlias(prudToken);
+    if (commonName.length >= 4) addAlias(commonName);
+    if (commonName === 'CAIXA ECONOMICA FEDERAL') addAlias('CEF');
+
+    // Explicit alias table for before/after 2025 IFData naming changes
+    const extra = BANK_MATCH_ALIASES[bank.c] || [];
+    for (const alias of extra) addAlias(alias);
+
+    for (const alias of aliases) {
+      const matched =
+        startsWithAlias(upper, alias) ||
+        startsWithAlias(upperNoPrud, alias) ||
+        startsWithAlias(noBankPrefix, alias) ||
+        startsWithAlias(noBankPrefixNoPrud, alias);
+      if (matched && alias.length > bestLen) {
+        best = bank;
+        bestLen = alias.length;
+      }
+    }
+  }
+  return best;
+}
+
+// ── Init ───────────────────────────────────────────────────
+async function init() {
+  // Deterministic startup state
+  S.tab = 'resumo';
+  S.sel = new Set(DEFAULT_SEL);
+  S.metric.resumo = 78182; // Total Assets
+  setSt('Connecting to IF Data — Central Bank of Brazil...');
+  // Clear stale caches after entity/name mapping fixes (old cached rows may be wrong)
+  try {
+    const keysToRemove = [];
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const k = sessionStorage.key(i);
+      if (k && (
+        k.startsWith('ifd_') ||
+        k.startsWith('ifd3_') ||
+        k.startsWith('ifd3tot_')
+      )) keysToRemove.push(k);
+    }
+    keysToRemove.forEach(k => sessionStorage.removeItem(k));
+  } catch(e) {}
+  loadPrefs();
+  renderTabs();
+  renderChips();
+  setupControls();
+  updateGranBadge();
+
+  try {
+    // 1. Fetch period lists from BOTH APIs (old + 2025+)
+    setSt('Fetching available periods...');
+    const [periodsOldResp, periods2025Resp] = await Promise.all([
+      fetch('https://www3.bcb.gov.br/ifdata/rest/relatorios2000a2024'),
+      fetch('https://www3.bcb.gov.br/ifdata/rest/relatorios2025a2030').catch(() => null),
+    ]);
+    const periodsOld = await periodsOldResp.json();
+    let periods2025 = [];
+    if (periods2025Resp && periods2025Resp.ok) {
+      periods2025 = await periods2025Resp.json();
+    }
+    S.allPeriods = [...periodsOld.map(p => p.dt), ...periods2025.map(p => p.dt)]
+      .sort((a,b) => a - b);
+    console.log('[IF Data] Periods: old=' + periodsOld.length + ' 2025+=' + periods2025.length + ' total=' + S.allPeriods.length);
+
+    // 2. Load cadastro and info for the latest period of EACH era
+    const latestOld = periodsOld.map(p => p.dt).sort((a,b) => a - b).pop();
+    const latest2025 = periods2025.length ? periods2025.map(p => p.dt).sort((a,b) => a - b).pop() : null;
+    const latest = latest2025 || latestOld;
+    setSt(`Loading metadata (${latest})...`);
+
+    // Load old-era cadastro (always needed)
+    const [cadastro, info, cadastro1005] = await Promise.all([
+      fetchJSON(`${latestOld}/cadastro${latestOld}_1009.json`, latestOld),
+      fetchJSON(`${latestOld}/info${latestOld}.json`, latestOld),
+      fetchJSON(`${latestOld}/cadastro${latestOld}_1005.json`, latestOld),
+    ]);
+
+    // Build info map: field id → name
+    for (const item of info) {
+      S.infoMap[item.id] = item.n.replace(/\n/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    console.log('[IF Data] Info fields:', Object.keys(S.infoMap).length);
+
+    // Build cadastro map from OLD era: c0 → {name, bank}
+    let matched = 0;
+    for (const entry of cadastro) {
+      const c0 = parseInt(entry.c0);
+      S.cad1009AllC0s.add(c0);
+      const bank = matchBank(entry.c2);
+      S.cadastroMap[c0] = { c2: entry.c2, bank };
+      if (bank) {
+        // For banks with MERGE_COMPANIONS, only set bankC0Map if this is the PRIMARY
+        // entity (exact match on prudential name), not a companion.
+        // This prevents the companion IP entity from overwriting the primary c0.
+        const existing = S.bankC0Map[bank.c];
+        if (existing && MERGE_COMPANIONS[bank.c]) {
+          // Check if THIS entry is a better primary (exact prudential name match)
+          const isExactMatch = normTxt(entry.c2) === normTxt(bank.p);
+          const wasExact = S.cadastroMap[existing] && normTxt(S.cadastroMap[existing].c2) === normTxt(bank.p);
+          if (!isExactMatch && wasExact) {
+            // Don't overwrite — keep the exact match
+            matched++;
+            continue;
+          }
+        }
+        S.bankC0Map[bank.c] = c0;
+        matched++;
+      }
+    }
+
+    // If 2025+ exists, also load its cadastro_1009 and merge new entity IDs
+    if (latest2025) {
+      try {
+        const [cad2025, cad2025_1005] = await Promise.all([
+          fetchJSON(`${latest2025}/cadastro${latest2025}_1009.json`, latest2025),
+          fetchJSON(`${latest2025}/cadastro${latest2025}_1005.json`, latest2025),
+        ]);
+        for (const entry of cad2025) {
+          const c0 = parseInt(entry.c0);
+          S.cad1009AllC0s.add(c0);
+          const bank = matchBank(entry.c2);
+          S.cadastroMap[c0] = { c2: entry.c2, bank };
+          if (bank) {
+            // Store 2025 c0 mapping (may differ from old c0)
+            if (!S.bankC0Map[bank.c]) S.bankC0Map[bank.c] = c0;
+            S.bankC0Map2025 = S.bankC0Map2025 || {};
+            S.bankC0Map2025[bank.c] = c0;
+            if (!S.bankC0Map[bank.c]) matched++;
+          }
+        }
+        // Credit banks from 2025 cadastro_1005
+        for (const entry of cad2025_1005) {
+          const c0 = parseInt(entry.c0);
+          S.cad1005AllC0s.add(c0);
+          const bank = matchBank(entry.c2);
+          if (bank) {
+            S.creditC0Map2025 = S.creditC0Map2025 || {};
+            S.creditC0Map2025[bank.c] = c0;
+          }
+        }
+        console.log('[IF Data] 2025 cadastro loaded, banks:', Object.keys(S.bankC0Map2025 || {}).length);
+      } catch(e) {
+        console.warn('[IF Data] 2025 cadastro load failed:', e.message);
+      }
+    }
+
+    console.log('[IF Data] Banks mapped:', matched, 'of', BANKS.length);
+    console.log('[IF Data] Banks found:', Object.keys(S.bankC0Map));
+    // Debug: log all c0 codes for merge-companion banks
+    for (const bankName of Object.keys(MERGE_COMPANIONS)) {
+      const allC0s = [];
+      for (const [c0Str, entry] of Object.entries(S.cadastroMap)) {
+        if (entry && entry.bank && entry.bank.c === bankName) {
+          allC0s.push({ c0: parseInt(c0Str), name: entry.c2 });
+        }
+      }
+      console.log('[IF Data] MERGE DEBUG:', bankName, 'primary c0=', S.bankC0Map[bankName], ', all cadastro entries:', allC0s);
+    }
+
+    // Check for banks not found
+    const notFound = BANKS.filter(b => !S.bankC0Map[b.c]);
+    if (notFound.length) {
+      console.warn('[IF Data] Banks NOT found:', notFound.map(b => b.c));
+    }
+
+    // Build credit C0 map from cadastro_1005 + hardcoded CREDIT_BANKS
+    // Also build a reverse map: bankName → Set of ALL known c0 codes across periods
+    S.creditC0All = {};  // bankName → Set of c0 codes
+    const addCreditC0 = (bankName, c0) => {
+      if (!S.creditC0All[bankName]) S.creditC0All[bankName] = new Set();
+      S.creditC0All[bankName].add(c0);
+    };
+    for (const entry of cadastro1005) {
+      const c0 = parseInt(entry.c0);
+      S.cad1005AllC0s.add(c0);
+      const bank = matchBank(entry.c2);
+      if (bank) {
+        S.creditC0Map[bank.c] = c0;
+        addCreditC0(bank.c, c0);
+      }
+    }
+    for (const [name, c0] of Object.entries(CREDIT_BANKS)) {
+      if (c0 != null) {
+        // CREDIT_BANKS is authoritative — ALWAYS override matchBank results
+        // (matchBank on cadastro_1005 is greedy and often picks wrong entities)
+        S.creditC0Map[name] = c0;
+        addCreditC0(name, c0);
+      }
+    }
+
+    // Fill remaining credit canonical c0 using 2025 credit/prudential mappings.
+    // This is critical for banks that were renamed in 2025 and may be missing or
+    // unstable in old cadastro_1005 snapshots (e.g., Banco Original).
+    for (const bank of BANKS) {
+      if (S.creditC0Map[bank.c] != null) continue;
+      const fallbackC0 = (S.creditC0Map2025 || {})[bank.c]
+        ?? (S.bankC0Map2025 || {})[bank.c]
+        ?? S.bankC0Map[bank.c]
+        ?? null;
+      if (fallbackC0 != null) {
+        S.creditC0Map[bank.c] = fallbackC0;
+        addCreditC0(bank.c, fallbackC0);
+      }
+    }
+
+    // Load earliest old-era cadastro_1005 to capture historical entity ID changes
+    // (banks like BMG, Pine, Mercantil may have had different c0 codes)
+    const earliestOld = periodsOld.map(p => p.dt).sort((a,b) => a - b)[0];
+    if (earliestOld && earliestOld !== latestOld) {
+      try {
+        const cad1005Old = await fetchJSON(`${earliestOld}/cadastro${earliestOld}_1005.json`, earliestOld);
+        for (const entry of cad1005Old) {
+          const c0 = parseInt(entry.c0);
+          S.cad1005AllC0s.add(c0);
+          const bank = matchBank(entry.c2);
+          if (bank) addCreditC0(bank.c, c0);
+        }
+        // Also try a mid-period cadastro to capture intermediate changes
+        const midIdx = Math.floor(periodsOld.length / 2);
+        const midPeriod = periodsOld.map(p => p.dt).sort((a,b) => a - b)[midIdx];
+        if (midPeriod && midPeriod !== earliestOld && midPeriod !== latestOld) {
+          const cad1005Mid = await fetchJSON(`${midPeriod}/cadastro${midPeriod}_1005.json`, midPeriod);
+          for (const entry of cad1005Mid) {
+            const c0 = parseInt(entry.c0);
+            S.cad1005AllC0s.add(c0);
+            const bank = matchBank(entry.c2);
+            if (bank) addCreditC0(bank.c, c0);
+          }
+        }
+        // Build fallback c0 universe for dados_1 totals as well (old-era 1009).
+        try {
+          const cad1009Old = await fetchJSON(`${earliestOld}/cadastro${earliestOld}_1009.json`, earliestOld);
+          for (const entry of cad1009Old) {
+            const c0 = parseInt(entry.c0);
+            S.cad1009AllC0s.add(c0);
+          }
+          if (midPeriod && midPeriod !== earliestOld && midPeriod !== latestOld) {
+            const cad1009Mid = await fetchJSON(`${midPeriod}/cadastro${midPeriod}_1009.json`, midPeriod);
+            for (const entry of cad1009Mid) {
+              const c0 = parseInt(entry.c0);
+              S.cad1009AllC0s.add(c0);
+            }
+          }
+        } catch(e) {
+          console.warn('[IF Data] Historical cadastro_1009 load failed:', e.message);
+        }
+        const multiC0 = Object.entries(S.creditC0All).filter(([k,v]) => v.size > 1);
+        if (multiC0.length) console.log('[IF Data] Banks with multiple credit c0 codes:', multiC0.map(([k,v]) => k + ':' + [...v].join('/')));
+      } catch(e) {
+        console.warn('[IF Data] Historical cadastro_1005 load failed:', e.message);
+      }
+    }
+    console.log('[IF Data] Credit banks mapped:', Object.keys(S.creditC0Map).length);
+
+    setSt(`<span class="hi2">Ready</span> — ${S.allPeriods.length} periods · ${matched} banks mapped`);
+
+    // 3. Load initial tab
+    await switchTab('resumo');
+
+  } catch(e) {
+    console.error('[IF Data] Init error:', e);
+    setSt(`<span class="er">Error: ${e.message}</span>`);
+    showErr('resumo', e.message);
+  }
+}
+
+// ── Tab switching ──────────────────────────────────────────
+async function switchTab(id) {
+  S.tab = id;
+  document.querySelectorAll('.tb').forEach(b => {
+    b.classList.toggle('on', b.textContent === TABS.find(t => t.id === id)?.label);
+  });
+
+  const tab = TABS.find(t => t.id === id);
+  if (!tab) return;
+
+  const points = getActivePoints();
+  if (!points.length) {
+    showErr(id, 'No period available.');
+    return;
+  }
+
+  showSkel();
+  const granLabel = S.gran === 'anual' ? 'years' : 'quarters';
+  showLoad(true, `Loading ${tab.label}`, `${points.length} ${granLabel}`);
+
+  try {
+    // Load all needed periods
+    let done = 0;
+    const isCredit = CREDIT_TAB_IDS.has(id);
+    const fetchFn = isCredit ? fetchDados3 : fetchDados;
+
+    // For annual mode with DRE fields or ROE, we need June periods for H1 data
+    // so that full-year = H1(Jun) + H2(Dec) can be computed.
+    let extraPeriods = [];
+    if (!isCredit && S.gran === 'anual' && tab.hints.some(h => DRE_FIELDS.has(h.ids[0]) || h.calc === 'roe')) {
+      for (const p of points) {
+        const month = p % 100;
+        const year = Math.floor(p / 100);
+        // For Dec and Sep annual points, need June for H1 data
+        if (month === 12 || month === 9) {
+          const junePeriod = year * 100 + 6;
+          if (S.allPeriods.includes(junePeriod) && !points.includes(junePeriod) && !extraPeriods.includes(junePeriod)) {
+            extraPeriods.push(junePeriod);
+          }
+        }
+      }
+    }
+    // For quarterly DRE flow conversion (semestral accumulation), load the
+    // partner quarter within each semester so deaccumulation always works:
+    //   Q2 (Jun) needs Q1 (Mar),  Q4 (Dec) needs Q3 (Sep).
+    if (!isCredit && S.gran === 'trimestral' && tab.hints.some(h => DRE_FIELDS.has(h.ids[0]) || h.calc === 'roe')) {
+      for (const p of points) {
+        const month = p % 100;
+        const year = Math.floor(p / 100);
+        const deps = [];
+        if (month === 6) deps.push(year * 100 + 3);   // Q1 needed for Q2 flow
+        if (month === 12) deps.push(year * 100 + 9);   // Q3 needed for Q4 flow
+        for (const dep of deps) {
+          if (S.allPeriods.includes(dep) && !points.includes(dep) && !extraPeriods.includes(dep)) {
+            extraPeriods.push(dep);
+          }
+        }
+      }
+    }
+
+    const allToFetch = [...points, ...extraPeriods];
+    const total = allToFetch.length;
+    const promises = allToFetch.map(p =>
+      fetchFn(p).then(data => { done++; setP(done, total); return data; })
+    );
+    await Promise.all(promises);
+
+    showLoad(false);
+    renderTab(tab);
+    setSt(`<span class="hi2">${tab.label}</span> — ${points.length} ${granLabel} loaded`);
+
+  } catch(e) {
+    showLoad(false);
+    console.error('[IF Data] Tab load error:', e);
+    showErr(id, e.message);
+    setSt(`<span class="er">Error: ${e.message}</span>`);
+  }
+}
+
+// ── DRE deaccumulation helper ──────────────────────────────
+function startsWithAliasToken(name, alias) {
+  return name === alias || name.startsWith(alias + ' ') || name.startsWith(alias + ' -') || name.startsWith(alias + '/');
+}
+
+function getBankNameFromC0(c0, useCredit) {
+  const c0Num = parseInt(c0);
+  if (!Number.isFinite(c0Num)) return null;
+
+  const canonicalMap = useCredit ? S.creditC0Map : S.bankC0Map;
+  for (const [bankName, mappedC0] of Object.entries(canonicalMap || {})) {
+    if (parseInt(mappedC0) === c0Num) return bankName;
+  }
+
+  if (useCredit) {
+    for (const [bankName, allSet] of Object.entries(S.creditC0All || {})) {
+      if (!allSet) continue;
+      for (const alt of allSet) {
+        if (parseInt(alt) === c0Num) return bankName;
+      }
+    }
+    for (const [bankName, mappedC0] of Object.entries(S.creditC0Map2025 || {})) {
+      if (parseInt(mappedC0) === c0Num) return bankName;
+    }
+  }
+
+  for (const [bankName, mappedC0] of Object.entries(S.bankC0Map2025 || {})) {
+    if (parseInt(mappedC0) === c0Num) return bankName;
+  }
+
+  const cad = S.cadastroMap[c0Num];
+  if (cad && cad.bank) return cad.bank.c;
+  return null;
+}
+
+function getBankAliasTokens(bankName) {
+  const aliases = new Set();
+  const addAlias = (txt, minLen = 3) => {
+    const n = normMatchTxt(txt);
+    if (!n) return;
+    if (n.length >= minLen) aliases.add(n);
+    const noPrud = stripPrudentialSuffix(n);
+    if (noPrud.length >= minLen) aliases.add(noPrud);
+  };
+
+  const bank = BANKS.find(b => b.c === bankName);
+  if (bank) {
+    addAlias(bank.p, 3);
+    addAlias(bank.c, 4);
+    addAlias(stripPrudentialSuffix(bank.p), 3);
+  }
+  for (const alias of (BANK_MATCH_ALIASES[bankName] || [])) addAlias(alias, 2);
+
+  return [...aliases];
+}
+
+function collectCandidateC0s(bankName, periodData, useCredit, preferredC0) {
+  const out = [];
+  const seen = new Set();
+  const push = (v) => {
+    const n = parseInt(v);
+    if (!Number.isFinite(n) || seen.has(n)) return;
+    seen.add(n);
+    out.push(n);
+  };
+
+  push(preferredC0);
+  const canonicalMap = useCredit ? S.creditC0Map : S.bankC0Map;
+  push(canonicalMap && canonicalMap[bankName]);
+  push((S.bankC0Map2025 || {})[bankName]);
+  if (useCredit) {
+    push((S.creditC0Map2025 || {})[bankName]);
+    const all = S.creditC0All && S.creditC0All[bankName];
+    if (all) for (const c0 of all) push(c0);
+  }
+
+  const aliasTokens = getBankAliasTokens(bankName);
+  for (const c0Raw of Object.keys(periodData || {})) {
+    const c0 = parseInt(c0Raw);
+    if (!Number.isFinite(c0) || seen.has(c0)) continue;
+    const entry = S.cadastroMap[c0];
+    if (!entry) continue;
+    if (entry.bank && entry.bank.c === bankName) {
+      push(c0);
+      continue;
+    }
+    if (!entry.c2 || !aliasTokens.length) continue;
+    const upper = normMatchTxt(entry.c2);
+    const upperNoPrud = stripPrudentialSuffix(upper);
+    const noBankPrefix = upper.replace(/^BANCO\s+/, '').trim();
+    const noBankPrefixNoPrud = stripPrudentialSuffix(noBankPrefix);
+    let matched = false;
+    for (const alias of aliasTokens) {
+      if (
+        startsWithAliasToken(upper, alias) ||
+        startsWithAliasToken(upperNoPrud, alias) ||
+        startsWithAliasToken(noBankPrefix, alias) ||
+        startsWithAliasToken(noBankPrefixNoPrud, alias)
+      ) {
+        matched = true;
+        break;
+      }
+    }
+    if (matched) push(c0);
+  }
+
+  return out;
+}
+
+function getRawFieldCandidateValue(c0, fieldId, period, useCredit) {
+  const cache = useCredit ? S.creditCache : S.dataCache;
+  const periodData = cache[String(period)];
+  if (!periodData) return null;
+
+  const bankName = getBankNameFromC0(c0, useCredit);
+  const candidates = bankName
+    ? collectCandidateC0s(bankName, periodData, useCredit, c0)
+    : [parseInt(c0)].filter(Number.isFinite);
+
+  let zeroFallback = null;
+  for (const candidateC0 of candidates) {
+    const row = periodData[candidateC0];
+    if (!row) continue;
+    const raw = row[fieldId];
+    if (raw == null || isNaN(raw)) continue;
+    const n = parseFloat(raw);
+    if (!Number.isFinite(n)) continue;
+    if (Math.abs(n) >= 1e-12) return n;
+    if (zeroFallback == null) zeroFallback = n;
+  }
+  return zeroFallback;
+}
+
+function getQuarterlyDREFlow(period, readRaw, opts = {}) {
+  const month = period % 100;
+  const year = Math.floor(period / 100);
+  const q1Period = year * 100 + 3;
+  const q2Period = year * 100 + 6;
+  const q3Period = year * 100 + 9;
+  const q4Period = year * 100 + 12;
+  const curr = readRaw(period);
+  if (curr == null || isNaN(curr)) return null;
+  const currNum = parseFloat(curr);
+
+  // ── BCB IF Data DRE accumulation regime: SEMESTRAL ───────
+  // The BCB accumulates DRE data within each SEMESTER, NOT annually:
+  //   H1 window: Q1 (Mar) = standalone, Q2 (Jun) = H1 accumulated (Q1+Q2)
+  //   H2 window: Q3 (Sep) = standalone, Q4 (Dec) = H2 accumulated (Q3+Q4)
+  //
+  // Pure quarterly flow extraction:
+  //   Q1 = Mar value (as reported — standalone)
+  //   Q2 = Jun value − Mar value
+  //   Q3 = Sep value (as reported — standalone, starts fresh H2)
+  //   Q4 = Dec value − Sep value
+
+  // Q1 = reported standalone
+  if (month === 3) return currNum;
+
+  // Q2 = H1 accumulated − Q1
+  if (month === 6) {
+    const q1 = readRaw(q1Period);
+    if (q1 != null && !isNaN(q1)) return currNum - parseFloat(q1);
+    // Fallback: if Q1 is missing, return H1 as-is (best effort)
+    return currNum;
+  }
+
+  // Q3 = reported standalone (H2 starts fresh)
+  if (month === 9) return currNum;
+
+  // Q4 = H2 accumulated − Q3
+  if (month === 12) {
+    const q3 = readRaw(q3Period);
+    if (q3 != null && !isNaN(q3)) return currNum - parseFloat(q3);
+    // Fallback: if Q3 is missing, return H2 as-is (best effort)
+    return currNum;
+  }
+
+  return currNum;
+}
+
+// Returns field value for an entity/field/period, with alias fallback.
+// In quarterly mode for DRE fields, convert accumulated values into pure quarter flow.
+// In annual mode for DRE fields, sum H1 (Jun) + H2 (Dec) for full-year result.
+function getRawFieldForPeriod(c0, fieldId, period, useCredit) {
+  const raw = getRawFieldCandidateValue(c0, fieldId, period, useCredit);
+  if (raw == null) return null;
+
+  if (!useCredit && DRE_FIELDS.has(fieldId)) {
+    const readRaw = (p) => getRawFieldCandidateValue(c0, fieldId, p, useCredit);
+
+    if (S.gran === 'trimestral') {
+      // Quarterly: deaccumulate semestral values to pure quarter flow
+      return getQuarterlyDREFlow(period, readRaw);
+    }
+
+    // Annual mode: BCB accumulates DRE within each semester (H1 and H2 separately).
+    // The annual point is typically Dec. Full-year = H1(Jun) + H2(Dec).
+    // For partial-year annual points (Sep, Jun, Mar), sum whatever semesters are available.
+    if (S.gran === 'anual') {
+      return getAnnualDREFlow(period, readRaw);
+    }
+  }
+  return raw;
+}
+
+// ── Annual DRE aggregation helper ─────────────────────────────
+// BCB DRE is semestral: Jun = H1 accumulated, Dec = H2 accumulated.
+// Full year = H1 + H2. For partial-year points, return what's available.
+function getAnnualDREFlow(period, readRaw) {
+  const month = period % 100;
+  const year = Math.floor(period / 100);
+  const junPeriod = year * 100 + 6;
+  const decPeriod = year * 100 + 12;
+
+  if (month === 12) {
+    // Full year: H1 (Jun) + H2 (Dec)
+    const h2 = readRaw(decPeriod);
+    const h1 = readRaw(junPeriod);
+    if (h2 == null || isNaN(h2)) return null;
+    const h2Num = parseFloat(h2);
+    if (h1 != null && !isNaN(h1)) {
+      return parseFloat(h1) + h2Num;
+    }
+    // Fallback: if Jun is missing, estimate full year ≈ H2 × 2
+    return h2Num * 2;
+  }
+
+  if (month === 9) {
+    // 9M result: H1 (Jun) + Q3 standalone (Sep)
+    const h1 = readRaw(junPeriod);
+    const q3 = readRaw(period);
+    if (q3 == null || isNaN(q3)) return null;
+    const q3Num = parseFloat(q3);
+    if (h1 != null && !isNaN(h1)) {
+      return parseFloat(h1) + q3Num;
+    }
+    return q3Num;
+  }
+
+  if (month === 6) {
+    // H1 only: return as-is (already accumulated H1)
+    const h1 = readRaw(period);
+    return (h1 != null && !isNaN(h1)) ? parseFloat(h1) : null;
+  }
+
+  if (month === 3) {
+    // Q1 standalone only
+    const q1 = readRaw(period);
+    return (q1 != null && !isNaN(q1)) ? parseFloat(q1) : null;
+  }
+
+  return readRaw(period);
+}
+
+// ── Calculated field helpers ────────────────────────────────
+function getFieldValue(c0, fieldId, hint, period, useCredit) {
+  if (!c0 || !period) return null;
+  // Calculated fields
+  if (hint && hint.calc === 'roe') {
+    return calcROE(c0, period);
+  }
+  return getRawFieldForPeriod(c0, fieldId, period, useCredit);
+}
+
+// ── ROE calculation with proper annualization ─────────────────
+// Quarterly mode: ROE = (quarterly LL / PL) * 4 * 100  (annualized)
+// Annual mode: ROE = ((H1_accum + H2_accum) / PL_Dec) * 100
+//   where H1_accum = June raw LL, H2_accum = December raw LL
+//   (DRE accumulates within each semester: Q1/Q3 standalone, Q2/Q4 accumulated)
+function calcROE(c0, period) {
+  const pl = getRawFieldCandidateValue(c0, 78186, period, false);
+  if (pl == null || pl === 0) return null;
+
+  if (S.gran === 'trimestral') {
+    // Quarterly: use deaccumulated LL and annualize (×4)
+    const ll = getRawFieldForPeriod(c0, 78187, period, false);
+    if (ll == null) return null;
+    return (parseFloat(ll) / parseFloat(pl)) * 4 * 100;
+  } else {
+    // Annual mode: period is usually December but could be latest available (e.g. 202509)
+    // DRE data accumulates within each semester:
+    //   Q1(03) standalone, Q2(06)=H1 accumulated, Q3(09) standalone, Q4(12)=H2 accumulated
+    // Full year = H1(June raw) + H2(Dec raw)
+    // If period is mid-year (03 or 09), annualize from available data
+    const year = Math.floor(period / 100);
+    const month = period % 100;
+
+    if (month === 12) {
+      // Full year: H1 + H2
+      const junePeriod = year * 100 + 6;
+      const decLL = getRawFieldCandidateValue(c0, 78187, period, false);
+      const junLL = getRawFieldCandidateValue(c0, 78187, junePeriod, false);
+      if (decLL == null) return null;
+      const fullYearLL = junLL != null ? parseFloat(junLL) + parseFloat(decLL) : parseFloat(decLL) * 2;
+      return (fullYearLL / parseFloat(pl)) * 100;
+    } else if (month === 6) {
+      // H1 only → annualize by ×2
+      const junLL = getRawFieldCandidateValue(c0, 78187, period, false);
+      if (junLL == null) return null;
+      return (parseFloat(junLL) * 2 / parseFloat(pl)) * 100;
+    } else if (month === 9) {
+      // H1 (June) + Q3 standalone (Sep). Annualize: ×(4/3)
+      const junePeriod = year * 100 + 6;
+      const junLL = getRawFieldCandidateValue(c0, 78187, junePeriod, false);
+      const sepLL = getRawFieldCandidateValue(c0, 78187, period, false);
+      if (sepLL == null) return null;
+      const threeQLL = (junLL != null ? parseFloat(junLL) : 0) + parseFloat(sepLL);
+      return (threeQLL * (4/3) / parseFloat(pl)) * 100;
+    } else if (month === 3) {
+      // Q1 standalone → annualize ×4
+      const q1LL = getRawFieldCandidateValue(c0, 78187, period, false);
+      if (q1LL == null) return null;
+      return (parseFloat(q1LL) * 4 / parseFloat(pl)) * 100;
+    }
+    return null;
+  }
+}
+
+function getChartValue(c0, metric, period, useCredit) {
+  const raw = getFieldValue(c0, metric.fieldId, metric, period, useCredit);
+  if (raw === null) return null;
+  if (metric.fmt === 'pctdec') return parseFloat(raw) * 100;  // decimal → percentage for chart
+  if (metric.fmt === 'pct' || metric.fmt === 'num') return parseFloat(raw);
+  return parseFloat(raw) / 1e6; // BRL thousands → millions(R$ mil → R$ bi display)
+}
+
+function getCreditTotal(metric, period) {
+  const totals = S.creditTotalsCache[String(period)];
+  if (!totals) return null;
+  const ids = (metric && metric.ids && metric.ids.length) ? metric.ids : [metric.fieldId];
+  let sum = 0;
+  let found = false;
+  for (const fid of ids) {
+    const v = totals[fid];
+    if (v != null && !isNaN(v)) {
+      sum += parseFloat(v);
+      found = true;
+    }
+  }
+  return found ? sum : null;
+}
+
+function getDataTotal(metric, period) {
+  if (!metric || metric.calc) return null;
+  const ids = (metric && metric.ids && metric.ids.length) ? metric.ids : [metric.fieldId];
+  let sum = 0;
+  let found = false;
+  for (const fid of ids) {
+    let v = getRawDataTotalField(fid, period);
+    if (v == null) continue;
+    // Keep denominator consistent with numerator for DRE flow fields.
+    if (DRE_FIELDS.has(fid)) {
+      const readRaw = (p) => getRawDataTotalField(fid, p);
+      if (S.gran === 'trimestral') {
+        v = getQuarterlyDREFlow(period, readRaw);
+        if (v == null) continue;
+      } else if (S.gran === 'anual') {
+        v = getAnnualDREFlow(period, readRaw);
+        if (v == null) continue;
+      }
+    }
+    sum += parseFloat(v);
+    found = true;
+  }
+  return found ? sum : null;
+}
+
+function getRawDataTotalField(fieldId, period) {
+  const totals = S.dataTotalsCache[String(period)];
+  if (!totals) return null;
+  let v = totals[fieldId];
+  // 2025+ has aggregate DRE fields that must be rebuilt from remapped components.
+  if ((v == null || isNaN(v)) && parseInt(period) >= 202500) {
+    if (fieldId === 78208) {
+      const revParts = [totals[141825], totals[141830], totals[141835], totals[141836], totals[141837]];
+      if (revParts.some(x => x != null && !isNaN(x))) {
+        v = revParts.reduce((acc, x) => acc + (x == null || isNaN(x) ? 0 : parseFloat(x)), 0);
+      }
+    } else if (fieldId === 78216) {
+      const svcParts = [totals[141855], totals[141857]];
+      if (svcParts.some(x => x != null && !isNaN(x))) {
+        v = svcParts.reduce((acc, x) => acc + (x == null || isNaN(x) ? 0 : parseFloat(x)), 0);
+      }
+    } else if (fieldId === 78203 && totals[141825] != null && !isNaN(totals[141825])) {
+      v = totals[141825];
+    }
+  }
+  if (v == null || isNaN(v)) return null;
+  return parseFloat(v);
+}
+
+function getSystemTotal(metric, period, useCredit) {
+  return useCredit ? getCreditTotal(metric, period) : getDataTotal(metric, period);
+}
+
+function getSeriesBounds(datasets) {
+  let min = Infinity, max = -Infinity;
+  for (const ds of datasets) {
+    if (!ds || !Array.isArray(ds.data)) continue;
+    for (const v of ds.data) {
+      if (v == null || isNaN(v)) continue;
+      const n = parseFloat(v);
+      if (!Number.isFinite(n)) continue;
+      if (n < min) min = n;
+      if (n > max) max = n;
+    }
+  }
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return null;
+  return { min, max };
+}
+
+function pickBrlScale(valuesInMillions) {
+  let maxAbs = 0;
+  for (const v of valuesInMillions) {
+    if (v == null || isNaN(v)) continue;
+    const a = Math.abs(parseFloat(v));
+    if (Number.isFinite(a) && a > maxAbs) maxAbs = a;
+  }
+  if (maxAbs >= 1e6) return { div: 1e6, label: 'R$ trillion' };
+  if (maxAbs >= 1e3) return { div: 1e3, label: 'R$ billion' };
+  if (maxAbs >= 1) return { div: 1, label: 'R$ million' };
+  if (maxAbs >= 1e-3) return { div: 1e-3, label: 'R$ thousand' };
+  return { div: 1e-6, label: 'R$ units' };
+}
+
+// ── Render tab charts ──────────────────────────────────────
+function renderTab(tab) {
+  const el = document.getElementById('tc');
+  el.innerHTML = '';
+
+  const points = getActivePoints();
+  const isCredit = CREDIT_TAB_IDS.has(tab.id);
+  const isSummary = tab.id === 'resumo';
+  const c0Map = isCredit ? S.creditC0Map : S.bankC0Map;
+  const cache = isCredit ? S.creditCache : S.dataCache;
+  let selBanks = BANKS.filter(b => S.sel.has(b.c) && c0Map[b.c]);
+  if (!selBanks.length) {
+    S.sel = new Set(DEFAULT_SEL);
+    renderChips();
+    selBanks = BANKS.filter(b => S.sel.has(b.c) && c0Map[b.c]);
+  }
+
+  if (!points.length) {
+    el.innerHTML = '<div class="card" style="text-align:center;padding:40px;color:var(--txt2)">No data available for this period.</div>';
+    return;
+  }
+
+  // Resolve which hints have data
+  const metrics = [];
+  for (const h of tab.hints) {
+    const latestData = cache[String(points[points.length - 1])];
+    if (!latestData) continue;
+
+    // Calculated fields always show
+    if (h.calc) {
+      metrics.push({
+        fieldId: h.ids[0], label: h.label, fmt: h.fmt,
+        ref: h.ref || null, ids: h.ids, calc: h.calc,
+      });
+      continue;
+    }
+
+    // Check if this field exists in any bank's data
+    let found = false;
+    for (const bank of selBanks) {
+      const c0 = c0Map[bank.c];
+      const bankData = latestData[c0];
+      if (bankData) {
+        for (const fid of h.ids) {
+          if (bankData[fid] !== undefined) { found = true; break; }
+        }
+      }
+      if (found) break;
+    }
+    if (found) {
+      metrics.push({
+        fieldId: h.ids[0], label: h.label, fmt: h.fmt,
+        ref: h.ref || null, ids: h.ids,
+      });
+    }
+  }
+
+  if (!metrics.length) {
+    el.innerHTML = '<div class="card" style="padding:40px;text-align:center;color:var(--txt2)">No metrics found.</div>';
+    return;
+  }
+
+  const activeKey = S.metric[tab.id] || metrics[0].fieldId;
+  const metric = metrics.find(m => m.fieldId === activeKey) || metrics[0];
+  const showMarketShare = isCredit || (isSummary && !metric.calc && SUMMARY_SHARE_FIELD_IDS.has(metric.fieldId));
+  const marketShareSubtitle = isCredit
+    ? 'Share of each bank in the system credit portfolio total'
+    : 'Share of each bank in the system total';
+
+  // Metric selector buttons (show only first 15 to avoid clutter)
+  const displayMetrics = metrics.slice(0, 15);
+  const selHtml = displayMetrics.map(m =>
+    `<button class="mb${m.fieldId === metric.fieldId ? ' on' : ''}" onclick="A.metric('${tab.id}',${m.fieldId})">${m.label}</button>`
+  ).join('');
+
+  let unitStr = metric.fmt === 'brl' ? ' (R$)' : (metric.fmt === 'pct' || metric.fmt === 'pctdec') ? ' (%)' : '';
+  const titleId = `ttl-${tab.id}`;
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="ch">
+      <div><div id="${titleId}" class="ct">${metric.label}${unitStr}</div><div class="cs">${tab.label} — ${S.gran === 'anual' ? 'annual' : 'quarterly'} trend</div></div>
+      <div class="ca">
+        <button class="cbtn" onclick="A.zoom('c-${tab.id}')">↺ Reset Zoom</button>
+        <button class="cbtn xl" onclick="A.xlsx('${tab.id}')">⬇ Export .xlsx</button>
+      </div>
+    </div>
+    <div class="ms">${selHtml}</div>
+    <div class="cc"><canvas id="c-${tab.id}"></canvas></div>
+    ${showMarketShare ? `
+    <div style="margin-top:10px">
+      <div class="ct">Market Share — ${metric.label} (%)</div>
+      <div class="cs">${marketShareSubtitle}</div>
+    </div>
+    <div class="cc" style="height:300px;margin-top:6px"><canvas id="m-${tab.id}"></canvas></div>
+    ` : ''}
+    <div class="cc" style="height:260px;margin-top:4px"><canvas id="b-${tab.id}"></canvas></div>
+  `;
+  el.appendChild(card);
+
+  // Build datasets
+  const labels = points.map(fmtT);
+  const rawChartFmt = metric.fmt === 'pctdec' ? 'pct' : metric.fmt; // for chart axis formatting
+  const chartRef = metric.ref ? metric.ref : null;
+  // Helper: try primary c0, then alternative 2025 c0 as fallback
+  function getRawValWithFallback(bank, period) {
+    const c0 = c0Map[bank.c];
+    let val = getFieldValue(c0, metric.fieldId, metric, period, isCredit);
+    if (val !== null) return val;
+    // Fallback: try 2025 prudential c0
+    const c0Alt = (S.bankC0Map2025 || {})[bank.c];
+    if (c0Alt && c0Alt !== c0) {
+      val = getFieldValue(c0Alt, metric.fieldId, metric, period, isCredit);
+      if (val !== null) return val;
+    }
+    // Fallback: try 2025 credit c0
+    if (isCredit) {
+      const c0Cred = (S.creditC0Map2025 || {})[bank.c];
+      if (c0Cred && c0Cred !== c0 && c0Cred !== c0Alt) {
+        val = getFieldValue(c0Cred, metric.fieldId, metric, period, isCredit);
+        if (val !== null) return val;
+      }
+    }
+    return null;
+  }
+  function toChartFmt(rawVal) {
+    if (rawVal === null || rawVal === undefined || isNaN(rawVal)) return null;
+    const v = parseFloat(rawVal);
+    if (metric.fmt === 'pctdec') return v * 100;
+    if (metric.fmt === 'pct' || metric.fmt === 'num') return v;
+    return v / 1e6;
+  }
+  function getValWithFallback(bank, period) {
+    return toChartFmt(getRawValWithFallback(bank, period));
+  }
+
+  // Choose monetary unit scale for chart values (kept unitless on points/ticks).
+  const baseValues = selBanks.flatMap(bank => points.map(p => getValWithFallback(bank, p)));
+  const brlScale = metric.fmt === 'brl' ? pickBrlScale(baseValues) : null;
+  const chartFmt = metric.fmt === 'brl' ? 'num' : rawChartFmt;
+  const scaleVal = v => {
+    if (v == null || isNaN(v)) return null;
+    if (metric.fmt !== 'brl' || !brlScale || !brlScale.div) return v;
+    return parseFloat(v) / brlScale.div;
+  };
+  if (metric.fmt === 'brl' && brlScale) {
+    unitStr = ` (${brlScale.label})`;
+    const ttlEl = document.getElementById(titleId);
+    if (ttlEl) ttlEl.textContent = `${metric.label}${unitStr}`;
+  }
+
+  const lineDatasets = selBanks.map(bank => {
+    return {
+      label: bank.c,
+      data: points.map(p => scaleVal(getValWithFallback(bank, p))),
+      borderColor: bank.cor,
+      backgroundColor: bank.cor + '22',
+      borderWidth: 2,
+      pointRadius: points.length > 20 ? 0 : 3,
+      pointHoverRadius: 5,
+      tension: 0.3,
+      spanGaps: true,
+      fill: false,
+    };
+  });
+
+  drawLine(`c-${tab.id}`, labels, lineDatasets, chartFmt, chartRef);
+
+  // Stacked bar chart below line chart
+  const barDatasets = selBanks.map(bank => {
+    return {
+      label: bank.c,
+      data: points.map(p => scaleVal(getValWithFallback(bank, p))),
+      backgroundColor: bank.cor + 'bb',
+      borderColor: bank.cor,
+      borderWidth: 1,
+    };
+  });
+  drawStackedBar(`b-${tab.id}`, labels, barDatasets, chartFmt);
+
+  if (showMarketShare) {
+    // Market share = bank raw value / system total for the same metric and period.
+    const denByPeriod = {};
+    for (const p of points) {
+      const rawTotal = getSystemTotal(metric, p, isCredit);
+      denByPeriod[p] = (rawTotal != null && rawTotal > 0) ? rawTotal : null;
+    }
+
+    const shareDatasets = selBanks.map(bank => {
+      return {
+        label: bank.c,
+        data: points.map(p => {
+          const num = getRawValWithFallback(bank, p);
+          const den = denByPeriod[p];
+          if (num == null || den == null || den <= 0) return null;
+          return (parseFloat(num) / parseFloat(den)) * 100;
+        }),
+        borderColor: bank.cor,
+        backgroundColor: bank.cor + '22',
+        borderWidth: 2,
+        pointRadius: points.length > 20 ? 0 : 3,
+        pointHoverRadius: 5,
+        tension: 0.3,
+        spanGaps: true,
+        fill: false,
+      };
+    });
+    drawMarketShareLine(`m-${tab.id}`, labels, shareDatasets);
+  }
+}
+
+// ── Chart drawing ──────────────────────────────────────────
+function drawLine(id, labels, datasets, fmt, ref) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  if (S.charts[id]) { S.charts[id].destroy(); delete S.charts[id]; }
+
+  const anns = {};
+  if (ref) {
+    anns.rl = {
+      type: 'line', yMin: ref.v, yMax: ref.v,
+      borderColor: '#dc2626', borderWidth: 1.5, borderDash: [6,4],
+      label: { display: true, content: ref.l, position: 'end', color: '#dc2626',
+               font: { size: 10, family: 'IBM Plex Sans' } }
+    };
+  }
+
+  // Datalabel font size adapts to number of series — LARGER for readability
+  const dlFontSize = datasets.length <= 3 ? 13 : datasets.length <= 6 ? 11.5 : 10;
+
+  const chart = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets },
+    plugins: [ChartDataLabels],
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          position: 'top', align: 'start',
+          labels: { boxWidth: 11, boxHeight: 11, usePointStyle: true, pointStyle: 'circle',
+                    padding: 14, font: { family: 'IBM Plex Sans', size: 11 } }
+        },
+        tooltip: {
+          backgroundColor: '#0d1a2e',
+          titleFont: { family: 'IBM Plex Sans', size: 12, weight: '600' },
+          bodyFont: { family: 'IBM Plex Mono', size: 11 },
+          padding: 12, cornerRadius: 6,
+          callbacks: { label: i => ` ${i.dataset.label}: ${fmtVNoUnit(i.raw, fmt)}` }
+        },
+        datalabels: {
+          display: true,
+          align: 'top',
+          anchor: 'end',
+          offset: 6,
+          font: { family: 'IBM Plex Mono', size: dlFontSize, weight: '600' },
+          color: ctx => ctx.dataset.borderColor,
+          formatter: v => v == null ? '' : fmtVNoUnit(v, fmt),
+        },
+        zoom: {
+          zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'x' },
+          pan: { enabled: true, mode: 'x' }
+        },
+        annotation: { annotations: anns },
+      },
+      scales: {
+        x: {
+          grid: { color: '#edf0f7' }, border: { color: 'var(--border)' },
+          ticks: { font: { family: 'IBM Plex Mono', size: 10 }, color: '#9ba3b8', maxTicksLimit: 13 }
+        },
+        y: {
+          grace: '15%',
+          grid: { color: '#edf0f7' }, border: { display: false },
+          ticks: { font: { family: 'IBM Plex Mono', size: 10 }, color: '#9ba3b8', callback: v => fmtVNoUnit(v, fmt) }
+        },
+      }
+    }
+  });
+  S.charts[id] = chart;
+}
+
+function drawMarketShareLine(id, labels, datasets) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  if (S.charts[id]) { S.charts[id].destroy(); delete S.charts[id]; }
+  const bounds = getSeriesBounds(datasets);
+  const span = bounds ? (bounds.max - bounds.min) : 0;
+  const pad = bounds ? Math.max(0.2, (span || bounds.max || 1) * 0.12) : 1;
+  const yMin = bounds ? Math.max(0, bounds.min - pad) : 0;
+  const yMax = bounds ? Math.max(0.5, bounds.max + pad) : 1;
+
+  const chart = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets },
+    plugins: [ChartDataLabels],
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          position: 'top', align: 'start',
+          labels: { boxWidth: 11, boxHeight: 11, usePointStyle: true, pointStyle: 'circle',
+                    padding: 14, font: { family: 'IBM Plex Sans', size: 11 } }
+        },
+        tooltip: {
+          backgroundColor: '#0d1a2e',
+          titleFont: { family: 'IBM Plex Sans', size: 12, weight: '600' },
+          bodyFont: { family: 'IBM Plex Mono', size: 11 },
+          padding: 12, cornerRadius: 6,
+          callbacks: { label: i => ` ${i.dataset.label}: ${fmtVNoUnit(i.raw, 'pct')}` }
+        },
+        datalabels: {
+          display: datasets.length <= 6,
+          align: 'top',
+          anchor: 'end',
+          offset: 6,
+          font: { family: 'IBM Plex Mono', size: 10.5, weight: '600' },
+          color: ctx => ctx.dataset.borderColor,
+          formatter: v => v == null ? '' : fmtVNoUnit(v, 'pct'),
+        },
+        zoom: {
+          zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'x' },
+          pan: { enabled: true, mode: 'x' }
+        },
+      },
+      scales: {
+        x: {
+          grid: { color: '#edf0f7' }, border: { color: 'var(--border)' },
+          ticks: { font: { family: 'IBM Plex Mono', size: 10 }, color: '#9ba3b8', maxTicksLimit: 13 }
+        },
+        y: {
+          min: yMin,
+          max: yMax,
+          grid: { color: '#edf0f7' }, border: { display: false },
+          ticks: { font: { family: 'IBM Plex Mono', size: 10 }, color: '#9ba3b8', callback: v => fmtVNoUnit(v, 'pct') }
+        },
+      }
+    }
+  });
+  S.charts[id] = chart;
+}
+
+function drawStackedBar(id, labels, datasets, fmt) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  if (S.charts[id]) { S.charts[id].destroy(); delete S.charts[id]; }
+
+  const dlBarSize = datasets.length <= 5 ? 11 : 9.5;
+
+  const chart = new Chart(ctx, {
+    type: 'bar',
+    data: { labels, datasets },
+    plugins: [ChartDataLabels],
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0d1a2e',
+          titleFont: { family: 'IBM Plex Sans', size: 12, weight: '600' },
+          bodyFont: { family: 'IBM Plex Mono', size: 11 },
+          padding: 12, cornerRadius: 6,
+          callbacks: { label: i => ` ${i.dataset.label}: ${fmtVNoUnit(i.raw, fmt)}` }
+        },
+        datalabels: {
+          display: function(ctx) {
+            const v = ctx.dataset.data[ctx.dataIndex];
+            return v != null && Math.abs(v) > 0;
+          },
+          anchor: 'center',
+          align: 'center',
+          font: { family: 'IBM Plex Mono', size: dlBarSize, weight: '600' },
+          color: '#fff',
+          textStrokeColor: 'rgba(0,0,0,0.5)',
+          textStrokeWidth: 2.5,
+          formatter: v => v == null ? '' : fmtVNoUnit(v, fmt),
+        },
+        zoom: {
+          zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'x' },
+          pan: { enabled: true, mode: 'x' }
+        },
+      },
+      scales: {
+        x: {
+          stacked: true,
+          grid: { color: '#edf0f7' }, border: { color: 'var(--border)' },
+          ticks: { font: { family: 'IBM Plex Mono', size: 10 }, color: '#9ba3b8', maxTicksLimit: 13 }
+        },
+        y: {
+          stacked: true,
+          grace: '10%',
+          grid: { color: '#edf0f7' }, border: { display: false },
+          ticks: { font: { family: 'IBM Plex Mono', size: 10 }, color: '#9ba3b8', callback: v => fmtVNoUnit(v, fmt) }
+        },
+      }
+    }
+  });
+  S.charts[id] = chart;
+}
+
+// ── UI rendering ───────────────────────────────────────────
+function renderTabs() {
+  const el = document.getElementById('ts');
+  el.innerHTML = '';
+  for (const t of TABS) {
+    const b = document.createElement('button');
+    b.className = 'tb' + (t.id === S.tab ? ' on' : '');
+    b.textContent = t.label;
+    b.onclick = () => switchTab(t.id);
+    el.appendChild(b);
+  }
+}
+
+function renderChips() {
+  const el = document.getElementById('ch');
+  el.innerHTML = '';
+  for (const b of BANKS) {
+    const on = S.sel.has(b.c);
+    const chip = document.createElement('button');
+    chip.className = 'chip ' + (on ? 'on' : 'off');
+    chip.textContent = b.c;
+    if (on) { chip.style.background = b.cor; chip.style.borderColor = b.cor; }
+    chip.onclick = () => toggleBank(b.c, b.cor, chip);
+    el.appendChild(chip);
+  }
+  document.getElementById('bct').textContent = `${S.sel.size} of ${BANKS.length}`;
+}
+
+function toggleBank(name, cor, el) {
+  if (S.sel.has(name)) {
+    S.sel.delete(name);
+    el.className = 'chip off';
+    el.style.background = '';
+    el.style.borderColor = '';
+  } else {
+    S.sel.add(name);
+    el.className = 'chip on';
+    el.style.background = cor;
+    el.style.borderColor = cor;
+  }
+  document.getElementById('bct').textContent = `${S.sel.size} of ${BANKS.length}`;
+  savePrefs();
+  refreshTab();
+}
+
+function showSkel() {
+  document.getElementById('tc').innerHTML = `<div class="sk"><div class="sl" style="width:40%"></div><div class="sl" style="width:22%"></div><div class="sc"></div></div>`;
+}
+function showErr(tid, msg) {
+  document.getElementById('tc').innerHTML = `<div class="erc"><div class="ei">⚠️</div><div class="et">Error loading data</div><div class="em">${msg}</div><button class="rb" onclick="A.retry('${tid}')">Try again</button></div>`;
+}
+
+function refreshTab() {
+  const tab = TABS.find(t => t.id === S.tab);
+  if (tab) renderTab(tab);
+}
+
+// ── Controls ───────────────────────────────────────────────
+function setupControls() {
+  // Period buttons
+  document.querySelectorAll('.pb').forEach(btn => {
+    btn.onclick = () => {
+      S.period = btn.dataset.p;
+      document.querySelectorAll('.pb').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      updateGranBadge();
+      switchTab(S.tab);
+    };
+  });
+
+  // Granularity toggle
+  document.querySelectorAll('.gb').forEach(btn => {
+    btn.onclick = () => {
+      const g = btn.dataset.g;
+      if (g === S.gran) return;
+      S.gran = g;
+      document.querySelectorAll('.gb').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      updateGranBadge();
+      switchTab(S.tab);
+    };
+  });
+}
+
+// ── Preferences ────────────────────────────────────────────
+function savePrefs() { localStorage.setItem('ifd_b', JSON.stringify([...S.sel])); }
+function loadPrefs() {
+  // Sempre abre com Top 6 selecionados (ignora localStorage)
+  S.sel = new Set(DEFAULT_SEL);
+  if (!S.metric.resumo) S.metric.resumo = 78182;
+}
+
+// ── Export ──────────────────────────────────────────────────
+// IBBA Formatting Constants
+const IBBA = {
+  lineColors: ['FF4600','1D4080','6E6E6E','BEBEBE','5282D8','73C6A1',
+               'FF8F00','CC092F','820AD1','00897B','EC0000','003A70'],
+  axisColor: '878787',
+  fontName: 'Calibri',
+  fontSize: 10,
+  fontColor: '000000',
+  headerFill: '000000',
+  headerFont: 'FFFFFF',
+  header2Fill: 'FF4600',
+  header2Font: 'FFFFFF',
+  bottomBorder: 'BEBEBE',
+};
+
+function ibbaHeaderStyle(level) {
+  const cycle = [
+    {fill:'000000',font:'FFFFFF'},
+    {fill:'FF4600',font:'FFFFFF'},
+    {fill:'BEBEBE',font:'000000'},
+    {fill:'6E6E6E',font:'FFFFFF'},
+  ];
+  const c = cycle[level % cycle.length];
+  return {
+    font: {name:IBBA.fontName, sz:9, bold:true, color:{rgb:c.font}},
+    fill: {fgColor:{rgb:c.fill}},
+    alignment: {horizontal:'center', vertical:'center'},
+    border: {},
+  };
+}
+
+function ibbaDataStyle(isLabel, isLastRow) {
+  const s = {
+    font: {name:IBBA.fontName, sz:9, color:{rgb:IBBA.fontColor}},
+    alignment: {horizontal: isLabel ? 'left' : 'center', vertical:'center'},
+    border: {},
+  };
+  if (isLabel) s.font.bold = true;
+  if (isLastRow) s.border.bottom = {style:'medium', color:{rgb:IBBA.bottomBorder}};
+  return s;
+}
+
+function ibbaNumberFmt(fmt) {
+  if (fmt === 'pct' || fmt === 'pctdec') return '0.0%';
+  return '#,##0.0';  // R$ billions with 1 decimal
+}
+
+async function exportXlsx(tid) {
+  const tab = TABS.find(t => t.id === tid);
+  if (!tab) return;
+  const points = getActivePoints();
+  const isCredit = CREDIT_TAB_IDS.has(tid);
+  const c0Map = isCredit ? S.creditC0Map : S.bankC0Map;
+  const selBanks = BANKS.filter(b => S.sel.has(b.c) && c0Map[b.c]);
+  if (!selBanks.length || !points.length) return;
+
+  const wb = XLSX.utils.book_new();
+  const periodLabels = points.map(p => fmtT(p));
+  const granLabel = S.gran === 'anual' ? 'Year' : 'Quarter';
+
+  // ── Create one sheet per metric with IBBA formatting ──
+  tab.hints.forEach((hint, hintIdx) => {
+    const fid = hint.ids[0];
+    const isPct = hint.fmt === 'pct' || hint.fmt === 'pctdec';
+    const sheetName = hint.label.substring(0, 31).replace(/[\[\]*?\/\\:]/g, '');
+
+    // Build pivot: rows = banks, cols = periods
+    const headerRow = ['', ...periodLabels];
+    const dataRows = [];
+
+    for (const bank of selBanks) {
+      const c0 = c0Map[bank.c];
+      const row = [bank.c];
+      for (const p of points) {
+        const v = getFieldValue(c0, fid, hint, p, isCredit);
+        if (v != null && !isNaN(v)) {
+          const num = parseFloat(v);
+          if (isPct) {
+            row.push(hint.fmt === 'pctdec' ? num : num / 100);
+          } else {
+            row.push(num / 1e6); // thousands → billions
+          }
+        } else {
+          row.push('');
+        }
+      }
+      dataRows.push(row);
+    }
+
+    // Create worksheet
+    const wsData = [headerRow, ...dataRows];
+    const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+    // Apply IBBA formatting
+    const numCols = headerRow.length;
+    const numRows = wsData.length;
+    const nf = ibbaNumberFmt(hint.fmt);
+
+    for (let r = 0; r < numRows; r++) {
+      for (let c = 0; c < numCols; c++) {
+        const addr = XLSX.utils.encode_cell({r, c});
+        if (!ws[addr]) ws[addr] = {v: '', t: 's'};
+        const cell = ws[addr];
+
+        if (r === 0) {
+          // Header row
+          cell.s = ibbaHeaderStyle(0);
+        } else {
+          const isLabel = (c === 0);
+          const isLast = (r === numRows - 1);
+          cell.s = ibbaDataStyle(isLabel, isLast);
+          // Number format for data cells
+          if (!isLabel && cell.v !== '' && cell.v !== null && cell.v !== undefined) {
+            cell.t = 'n';
+            cell.z = nf;
+          }
+        }
+      }
+    }
+
+    // Column widths
+    const colWidths = [{wch: 24}]; // Bank name column
+    for (let i = 1; i < numCols; i++) colWidths.push({wch: 12});
+    ws['!cols'] = colWidths;
+
+    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  });
+
+  // ── Add a combined "Data" sheet with all metrics ──
+  {
+    const allRows = [];
+    // Title
+    allRows.push([`${tab.label} — ${S.gran === 'anual' ? 'Annual' : 'Quarterly'} Data`]);
+    allRows.push([]); // blank row
+
+    tab.hints.forEach((hint, hintIdx) => {
+      const fid = hint.ids[0];
+      const isPct = hint.fmt === 'pct' || hint.fmt === 'pctdec';
+      const unit = isPct ? '(%)' : '(R$ billion)';
+
+      // Section header
+      allRows.push([`${hint.label} ${unit}`]);
+      // Period header
+      allRows.push(['', ...periodLabels]);
+
+      for (const bank of selBanks) {
+        const c0 = c0Map[bank.c];
+        const row = [bank.c];
+        for (const p of points) {
+          const v = getFieldValue(c0, fid, hint, p, isCredit);
+          if (v != null && !isNaN(v)) {
+            const num = parseFloat(v);
+            if (isPct) {
+              row.push(hint.fmt === 'pctdec' ? num : num / 100);
+            } else {
+              row.push(num / 1e6);
+            }
+          } else {
+            row.push('');
+          }
+        }
+        allRows.push(row);
+      }
+      allRows.push([]); // blank separator
+    });
+
+    const wsAll = XLSX.utils.aoa_to_sheet(allRows);
+
+    // Apply IBBA formatting to the combined sheet
+    const numCols = 1 + periodLabels.length;
+    let currentRow = 0;
+
+    // Title style
+    if (wsAll[XLSX.utils.encode_cell({r:0, c:0})]) {
+      wsAll[XLSX.utils.encode_cell({r:0, c:0})].s = {
+        font: {name:IBBA.fontName, sz:12, bold:true, color:{rgb:IBBA.fontColor}},
+      };
+    }
+    currentRow = 2; // skip title + blank
+
+    tab.hints.forEach((hint, hintIdx) => {
+      const isPct = hint.fmt === 'pct' || hint.fmt === 'pctdec';
+      const nf = ibbaNumberFmt(hint.fmt);
+
+      // Section header row
+      for (let c = 0; c < numCols; c++) {
+        const addr = XLSX.utils.encode_cell({r: currentRow, c});
+        if (!wsAll[addr]) wsAll[addr] = {v: '', t: 's'};
+        wsAll[addr].s = ibbaHeaderStyle(hintIdx % 4);
+      }
+      currentRow++;
+
+      // Period label row
+      for (let c = 0; c < numCols; c++) {
+        const addr = XLSX.utils.encode_cell({r: currentRow, c});
+        if (!wsAll[addr]) wsAll[addr] = {v: '', t: 's'};
+        wsAll[addr].s = {
+          font: {name:IBBA.fontName, sz:9, bold:true, color:{rgb:IBBA.fontColor}},
+          fill: {fgColor:{rgb:'BEBEBE'}},
+          alignment: {horizontal:'center', vertical:'center'},
+        };
+      }
+      currentRow++;
+
+      // Data rows
+      for (let bIdx = 0; bIdx < selBanks.length; bIdx++) {
+        const isLast = (bIdx === selBanks.length - 1);
+        for (let c = 0; c < numCols; c++) {
+          const addr = XLSX.utils.encode_cell({r: currentRow, c});
+          if (!wsAll[addr]) wsAll[addr] = {v: '', t: 's'};
+          const cell = wsAll[addr];
+          cell.s = ibbaDataStyle(c === 0, isLast);
+          if (c > 0 && cell.v !== '' && cell.v !== null && cell.v !== undefined) {
+            cell.t = 'n';
+            cell.z = nf;
+          }
+        }
+        currentRow++;
+      }
+      currentRow++; // blank separator
+    });
+
+    // Column widths
+    const colWidths = [{wch: 24}];
+    for (let i = 1; i < numCols; i++) colWidths.push({wch: 12});
+    wsAll['!cols'] = colWidths;
+
+    XLSX.utils.book_append_sheet(wb, wsAll, 'All Data');
+  }
+
+  // ── Now inject Excel chart XML for each metric sheet ──
+  // Write to ArrayBuffer first, then re-open with JSZip to inject chart XML parts.
+  const fileName = `ifdata_${tab.id}_${S.gran}_${new Date().toISOString().slice(0,10)}.xlsx`;
+  try {
+    const xlsxBuf = XLSX.write(wb, {bookType:'xlsx', type:'array'});
+    const blob = await injectChartsIntoXlsx(xlsxBuf, tab, selBanks, periodLabels);
+    // Trigger download
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = fileName;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch(e) {
+    console.warn('[IF Data] Chart injection failed, falling back to data-only export:', e.message);
+    XLSX.writeFile(wb, fileName);
+  }
+}
+
+// ── OOXML Chart Injection via JSZip ───────────────────────
+async function injectChartsIntoXlsx(xlsxArrayBuffer, tab, selBanks, periodLabels) {
+  const zip = await JSZip.loadAsync(xlsxArrayBuffer);
+  const numMetrics = tab.hints.length;
+  const numBanks = selBanks.length;
+  const numPeriods = periodLabels.length;
+
+  // 1. Add chart + drawing XML files for each metric sheet
+  for (let ci = 0; ci < numMetrics; ci++) {
+    const hint = tab.hints[ci];
+    zip.file(`xl/charts/chart${ci + 1}.xml`, buildChartXml(ci, hint, selBanks, periodLabels, numBanks, numPeriods));
+    zip.file(`xl/drawings/drawing${ci + 1}.xml`, buildDrawingXml(ci, numBanks));
+    zip.file(`xl/drawings/_rels/drawing${ci + 1}.xml.rels`, buildDrawingRels(ci));
+  }
+
+  // 2. Wire each metric sheet to its drawing
+  for (let ci = 0; ci < numMetrics; ci++) {
+    const si = ci + 1; // 1-based sheet index
+    const relsPath = `xl/worksheets/_rels/sheet${si}.xml.rels`;
+    let relsXml = '';
+    try { relsXml = await zip.file(relsPath)?.async('string') || ''; } catch(e) {}
+
+    if (!relsXml || relsXml.trim() === '') {
+      relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId_d" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${ci+1}.xml"/></Relationships>`;
+    } else {
+      relsXml = relsXml.replace('</Relationships>',
+        `<Relationship Id="rId_d" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${ci+1}.xml"/></Relationships>`);
+    }
+    zip.file(relsPath, relsXml);
+
+    // Add <drawing> element to sheet XML
+    const sheetPath = `xl/worksheets/sheet${si}.xml`;
+    let sheetXml = await zip.file(sheetPath)?.async('string') || '';
+    if (sheetXml && !sheetXml.includes('<drawing')) {
+      sheetXml = sheetXml.replace('</worksheet>', '<drawing r:id="rId_d"/></worksheet>');
+      zip.file(sheetPath, sheetXml);
+    }
+  }
+
+  // 3. Update [Content_Types].xml
+  let ctXml = await zip.file('[Content_Types].xml')?.async('string') || '';
+  if (ctXml) {
+    let additions = '';
+    for (let ci = 0; ci < numMetrics; ci++) {
+      if (!ctXml.includes(`/xl/charts/chart${ci+1}.xml"`))
+        additions += `<Override PartName="/xl/charts/chart${ci+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`;
+      if (!ctXml.includes(`/xl/drawings/drawing${ci+1}.xml"`))
+        additions += `<Override PartName="/xl/drawings/drawing${ci+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`;
+    }
+    if (additions) {
+      ctXml = ctXml.replace('</Types>', additions + '</Types>');
+      zip.file('[Content_Types].xml', ctXml);
+    }
+  }
+
+  return await zip.generateAsync({type:'blob', mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+
+function buildChartXml(chartIdx, hint, selBanks, periodLabels, numBanks, numPeriods) {
+  const isPct = hint.fmt === 'pct' || hint.fmt === 'pctdec';
+  const unit = isPct ? '%' : 'R$ bn';
+  const sheetName = hint.label.substring(0, 31).replace(/[\[\]*?\/\\:]/g, '');
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+  const escSheet = esc(sheetName);
+  const startCol = colLetter(1);
+  const endCol = colLetter(numPeriods);
+  const fmtCode = isPct ? '0.0%' : '#,##0.0';
+
+  let seriesXml = '';
+  for (let si = 0; si < numBanks; si++) {
+    const color = IBBA.lineColors[si % IBBA.lineColors.length];
+    const row = si + 2;
+    seriesXml += `<c:ser>
+<c:idx val="${si}"/><c:order val="${si}"/>
+<c:tx><c:strRef><c:f>'${escSheet}'!$A$${row}</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>${esc(selBanks[si].c)}</c:v></c:pt></c:strCache></c:strRef></c:tx>
+<c:spPr><a:ln w="28440"><a:solidFill><a:srgbClr val="${color}"/></a:solidFill></a:ln></c:spPr>
+<c:marker><c:symbol val="none"/></c:marker>
+<c:cat><c:strRef><c:f>'${escSheet}'!$${startCol}$1:$${endCol}$1</c:f><c:strCache><c:ptCount val="${numPeriods}"/>${periodLabels.map((l,i)=>`<c:pt idx="${i}"><c:v>${esc(l)}</c:v></c:pt>`).join('')}</c:strCache></c:strRef></c:cat>
+<c:val><c:numRef><c:f>'${escSheet}'!$${startCol}$${row}:$${endCol}$${row}</c:f></c:numRef></c:val>
+<c:smooth val="0"/>
+</c:ser>`;
+  }
+
+  const ac = IBBA.axisColor;
+  const fontBlock = `<a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="900"><a:solidFill><a:srgbClr val="000000"/></a:solidFill><a:latin typeface="Calibri"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p>`;
+  const noGridlines = `<c:majorGridlines><c:spPr><a:ln><a:noFill/></a:ln></c:spPr></c:majorGridlines>`;
+  const axisLine = `<c:spPr><a:ln><a:solidFill><a:srgbClr val="${ac}"/></a:solidFill></a:ln></c:spPr>`;
+
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<c:chart>
+<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1100" b="1"><a:solidFill><a:srgbClr val="000000"/></a:solidFill><a:latin typeface="Calibri"/></a:defRPr></a:pPr><a:r><a:rPr lang="en-US" sz="1100" b="1"><a:solidFill><a:srgbClr val="000000"/></a:solidFill><a:latin typeface="Calibri"/></a:rPr><a:t>${esc(hint.label)} (${unit})</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title>
+<c:autoTitleDeleted val="0"/>
+<c:plotArea><c:layout/>
+<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>
+${seriesXml}
+<c:marker val="0"/><c:axId val="111"/><c:axId val="222"/>
+</c:lineChart>
+<c:catAx><c:axId val="111"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/>${axisLine}<c:txPr>${fontBlock}</c:txPr><c:crossAx val="222"/>${noGridlines}</c:catAx>
+<c:valAx><c:axId val="222"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:numFmt formatCode="${fmtCode}" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/>${axisLine}<c:txPr>${fontBlock}</c:txPr><c:crossAx val="111"/>${noGridlines}</c:valAx>
+<c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>
+</c:plotArea>
+<c:legend><c:legendPos val="b"/><c:overlay val="0"/><c:txPr>${fontBlock}</c:txPr></c:legend>
+<c:plotVisOnly val="1"/>
+</c:chart>
+<c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>
+</c:chartSpace>`;
+}
+
+function buildDrawingXml(chartIdx, numBanks) {
+  const topRow = numBanks + 3;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<xdr:twoCellAnchor>
+<xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${topRow}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>
+<xdr:to><xdr:col>13</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${topRow+22}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>
+<xdr:graphicFrame macro="">
+<xdr:nvGraphicFramePr><xdr:cNvPr id="${chartIdx+2}" name="Chart ${chartIdx+1}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr>
+<xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm>
+<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart">
+<c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="rId1"/>
+</a:graphicData></a:graphic>
+</xdr:graphicFrame>
+<xdr:clientData/>
+</xdr:twoCellAnchor>
+</xdr:wsDr>`;
+}
+
+function buildDrawingRels(chartIdx) {
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart${chartIdx+1}.xml"/>
+</Relationships>`;
+}
+
+function colLetter(idx) {
+  let s = '', n = idx;
+  while (n >= 0) { s = String.fromCharCode(65 + (n % 26)) + s; n = Math.floor(n / 26) - 1; }
+  return s;
+}
+
+
+// ── Global actions ─────────────────────────────────────────
+const A = {
+  all()  { BANKS.forEach(b => S.sel.add(b.c)); renderChips(); savePrefs(); refreshTab(); },
+  none() { S.sel.clear(); renderChips(); savePrefs(); refreshTab(); },
+  top6() { S.sel = new Set(DEFAULT_SEL); renderChips(); savePrefs(); refreshTab(); },
+  zoom(id) {
+    const c = S.charts[id]; if (c) c.resetZoom();
+    // Also reset the stacked bar chart if it exists
+    const barId = id.replace('c-', 'b-');
+    const b = S.charts[barId]; if (b) b.resetZoom();
+    // Also reset market share chart (credit tabs)
+    const marketId = id.replace('c-', 'm-');
+    const m = S.charts[marketId]; if (m) m.resetZoom();
+  },
+  metric(tid, key) { S.metric[tid] = key; refreshTab(); },
+  retry(id) { switchTab(id); },
+  xlsx(tid) { exportXlsx(tid); },
+};
+
+// ── Start ──────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  if (window.ChartZoom) Chart.register(window.ChartZoom);
+  init();
+});
+</script>
+</body>
+</html>
